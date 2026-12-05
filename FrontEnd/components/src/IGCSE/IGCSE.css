@@ -1,45 +1,591 @@
-.igcse-container {
-  max-width: 1000px;
-  margin: 0 auto;
+/* IGCSE page — reuses .hp-container/.hp-section-eyebrow/.hp-hero-cta-* from
+   Home/HomePage.css, plus its own igcse-prefixed classes below. */
+
+.igcse-hero {
+  position: relative;
+  background: var(--green-dark);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.05) 0px,
+    rgba(255, 255, 255, 0.05) 2px,
+    transparent 2px,
+    transparent 26px
+  );
+  color: #fff;
+  padding: 2.5rem 0 0;
+  overflow: hidden;
+}
+
+.igcse-breadcrumb {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0 0 1.5rem;
+}
+
+.igcse-breadcrumb a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+
+.igcse-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.igcse-accredit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 0.85rem 1.2rem;
+  margin-bottom: 1.75rem;
+  max-width: 480px;
+}
+
+.igcse-accredit-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #e6f2e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.igcse-accredit-badge strong {
+  display: block;
+  color: var(--green-dark);
+  font-size: 0.95rem;
+}
+
+.igcse-accredit-badge p {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.igcse-hero h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.3rem, 4.5vw, 3.4rem);
+}
+
+.igcse-hero-sub {
+  max-width: 600px;
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0 0 1.75rem;
+}
+
+.igcse-hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.igcse-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(2.25rem);
+}
+
+@media (max-width: 760px) {
+  .igcse-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.igcse-stat-card {
+  background: var(--white);
+  padding: 1.75rem 1.25rem;
+}
+
+.igcse-stat-value {
+  margin: 0 0 0.3rem;
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 1.6rem;
+}
+
+.igcse-stat-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.igcse-section-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 640px;
+  margin: 0.3rem 0 0;
+}
+
+/* ---------- Journey timeline ---------- */
+.igcse-journey-section {
+  padding: 6.5rem 0 4rem;
+  background: var(--white);
+}
+
+.igcse-journey {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 2.5rem;
+}
+
+.igcse-journey-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.igcse-journey-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #d7ded7;
+  color: var(--muted);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+}
+
+.igcse-journey-num.active {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.igcse-journey-connector {
+  flex: 0.6;
+  height: 2px;
+  background: #d7ded7;
+  margin-top: 22px;
+}
+
+.igcse-journey-body {
+  padding-right: 1rem;
+}
+
+.igcse-journey-body.active {
+  background: #fdf3cf;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-top: -0.85rem;
+}
+
+.igcse-journey-years {
+  margin: 0 0 0.2rem;
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.igcse-journey-body h3 {
+  margin: 0 0 0.35rem;
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.igcse-journey-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .igcse-journey {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .igcse-journey-connector {
+    display: none;
+  }
+}
+
+/* ---------- Develops ---------- */
+.igcse-develops-section {
+  padding: 4rem 0;
+  background: #f7f5ef;
+}
+
+.igcse-develops-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 760px) {
+  .igcse-develops-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.igcse-develops-card {
+  background: var(--white);
+  border: 1px solid #eef1ee;
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.igcse-develops-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--green-dark);
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.igcse-develops-card h3 {
+  margin: 0 0 0.4rem;
+  color: var(--green-dark);
+  font-size: 1.05rem;
+}
+
+.igcse-develops-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* ---------- Subjects ---------- */
+.igcse-subjects-section {
+  padding: 4.5rem 0;
+  background: var(--white);
+}
+
+.igcse-subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 860px) {
+  .igcse-subjects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .igcse-subjects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.igcse-subject-card {
+  background: #f7f5ef;
+  border: 1px solid #eee7d6;
+  border-radius: 14px;
+  padding: 1.35rem 1.4rem;
+}
+
+.igcse-subject-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.igcse-subject-icon {
+  font-size: 1.1rem;
+}
+
+.igcse-subject-card-header h3 {
+  flex: 1;
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 1.02rem;
+}
+
+.igcse-subject-count {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+}
+
+.igcse-subject-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.igcse-subject-pill {
+  background: #e6f2e9;
+  color: var(--green-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+.igcse-subject-pill.required {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+/* ---------- Assessment ---------- */
+.igcse-assessment-section {
+  padding: 4.5rem 0;
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.igcse-assessment-section h2 {
+  margin: 0.3rem 0 0.6rem;
+}
+
+.igcse-assessment-sub {
+  max-width: 600px;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0 0 2rem;
+}
+
+.igcse-assessment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (max-width: 760px) {
+  .igcse-assessment-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.igcse-assessment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.igcse-assessment-method {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+}
+
+.igcse-assessment-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #ffd83b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.igcse-assessment-method h4 {
+  margin: 0 0 0.15rem;
+  font-size: 0.98rem;
+}
+
+.igcse-assessment-method p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.82rem;
+}
+
+.igcse-grading-card {
+  background: var(--white);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 1.75rem;
+}
+
+.igcse-grading-card h3 {
+  margin: 0 0 0.5rem;
+  color: var(--green-dark);
+  font-size: 1.15rem;
+}
+
+.igcse-grading-card p {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.igcse-grading-scale {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.igcse-grade-chip {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.igcse-grading-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* ---------- Before IGCSE table ---------- */
+.igcse-before-section {
+  padding: 4.5rem 0;
+  background: #f7f5ef;
+}
+
+.igcse-table-wrap {
+  margin-top: 2rem;
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #eef1ee;
+}
+
+.igcse-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.igcse-table thead th {
+  background: var(--green-dark);
+  color: #fff;
+  text-align: left;
+  padding: 0.9rem 1.3rem;
+  font-size: 0.88rem;
+}
+
+.igcse-table thead th:not(:first-child) {
+  text-align: center;
+  width: 110px;
+}
+
+.igcse-table td {
+  padding: 0.8rem 1.3rem;
+  border-top: 1px solid #eef1ee;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.igcse-table td:not(:first-child) {
   text-align: center;
 }
 
-.igcse-title {
-  color: #16324f;
-  font-size: 2.4rem;
-  margin: 0 0 1.25rem;
+.igcse-table-group td {
+  background: #eef3ee;
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.igcse-container h3 {
-  color: #1f2937;
-  margin: 1.5rem 0 0.25rem;
+.igcse-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
-.igcse-container h4 {
-  color: #1f2937;
-  margin: 0 0 0.75rem;
+.igcse-check.on {
+  background: #e6f2e9;
+  color: var(--green-dark);
 }
 
-.igcse-container p {
-  line-height: 1.8;
-  color: #374151;
+.igcse-check.off {
+  background: #f1f1ee;
+  color: #b5bdb6;
 }
 
-.igcse-subjects {
+/* ---------- Bottom CTA row ---------- */
+.igcse-cta-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 2rem;
-  max-width: 480px;
-  margin: 0 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 3.5rem auto;
 }
 
-.igcse-subjects ul {
-  margin: 0;
-  padding: 0;
-  list-style-position: inside;
+@media (max-width: 760px) {
+  .igcse-cta-row {
+    grid-template-columns: 1fr;
+  }
 }
 
-.igcse-subjects li {
-  margin: 0.35rem 0;
-  color: #374151;
+.igcse-cta-card {
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.igcse-cta-card.next {
+  background: #fdf3cf;
+}
+
+.igcse-cta-card.admissions {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.igcse-cta-card h3 {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 1.5rem;
+  color: var(--green-dark);
+}
+
+.igcse-cta-card.admissions h3 {
+  color: #fff;
+}
+
+.igcse-cta-card p {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+}
+
+.igcse-cta-card.admissions p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.igcse-cta-link {
+  font-weight: 700;
+  color: var(--green-dark);
+  text-decoration: none;
+}
+
+.igcse-cta-link.on-dark {
+  color: #ffd83b;
+}
+
+.igcse-cta-link:hover {
+  text-decoration: underline;
 }

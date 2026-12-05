@@ -4,6 +4,8 @@ import "../StudentPortal/StudentPortal.css";
 import { currentTerm } from "./mockData";
 import { getCurrentTeacher } from "./useCurrentTeacher";
 import { fullName, roleBadges } from "../AdminPortal/teacherData";
+import { useIdleSession } from "../sessionTimeout/useIdleSession";
+import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
 const BASE_TABS = [
   { to: "home", label: "Home" },
@@ -18,6 +20,13 @@ const TeacherPortalLayout = () => {
   const teacher = getCurrentTeacher();
   const badges = roleBadges(teacher);
 
+  const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
+    role: "teacher",
+    accountId: teacher?.id,
+    enabled: Boolean(teacher),
+    navigate,
+  });
+
   // Attendance is a class-teacher-only capability — a subject-only teacher
   // sees Home, My Classes, Grades and Syllabus, with no Attendance tab.
   const isClassTeacher = Boolean(teacher.classTeacherOf);
@@ -27,6 +36,12 @@ const TeacherPortalLayout = () => {
 
   return (
     <div className="portal-shell">
+      <IdleWarningModal
+        open={warning}
+        secondsLeft={secondsLeft}
+        onStay={stayActive}
+        onLogoutNow={logoutNow}
+      />
       <div className="portal-header">
         <div>
           <h1>{fullName(teacher)}</h1>
@@ -35,7 +50,7 @@ const TeacherPortalLayout = () => {
             {currentTerm.label}
           </p>
         </div>
-        <button className="portal-logout" onClick={() => navigate("/")}>
+        <button className="portal-logout" onClick={logoutNow}>
           Log out
         </button>
       </div>

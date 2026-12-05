@@ -17,3 +17,11 @@ export const getLoggedInTeacherId = () => {
     return null;
   }
 };
+
+export const clearLoggedInTeacherId = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+};

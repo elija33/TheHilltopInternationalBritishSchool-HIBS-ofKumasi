@@ -3,6 +3,28 @@ import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./ApplicationForm.css";
 import { addApplication, nextApplicationId } from "./AdminPortal/applicationsStore";
 import { getLoggedInApplicant } from "./applicantSession";
+import { compressImageFile } from "./AdminPortal/imageUpload";
+
+// Images are compressed the same way photo uploads are elsewhere in the
+// app (see imageUpload.js) so a few phone photos don't blow through
+// localStorage's quota. Everything else (PDFs, audio notes, etc.) is read
+// as-is but capped, since it can't be shrunk the same way.
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+
+const readDocumentFile = (file) => {
+  if (file.type.startsWith("image/")) {
+    return compressImageFile(file).then((dataUrl) => ({ name: file.name, dataUrl }));
+  }
+  if (file.size > MAX_DOCUMENT_BYTES) {
+    return Promise.reject(new Error("That file is too large (max 5MB). A photo of the document works too."));
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onload = () => resolve({ name: file.name, dataUrl: reader.result });
+    reader.readAsDataURL(file);
+  });
+};
 
 const YEAR_GROUPS = [
   "Year 4",
@@ -94,6 +116,8 @@ const ApplicationForm = () => {
       : EMPTY_GUARDIAN,
   );
   const [documents, setDocuments] = useState({});
+  const [documentBusy, setDocumentBusy] = useState({});
+  const [documentErrors, setDocumentErrors] = useState({});
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(null);
 
@@ -136,8 +160,22 @@ const ApplicationForm = () => {
     setStepIndex((i) => Math.max(i - 1, 0));
   };
 
-  const handleFile = (key, file) => {
-    setDocuments((d) => ({ ...d, [key]: file ? file.name : null }));
+  const handleFile = async (key, file) => {
+    if (!file) {
+      setDocuments((d) => ({ ...d, [key]: null }));
+      setDocumentErrors((e) => ({ ...e, [key]: "" }));
+      return;
+    }
+    setDocumentErrors((e) => ({ ...e, [key]: "" }));
+    setDocumentBusy((b) => ({ ...b, [key]: true }));
+    try {
+      const doc = await readDocumentFile(file);
+      setDocuments((d) => ({ ...d, [key]: doc }));
+    } catch (err) {
+      setDocumentErrors((e) => ({ ...e, [key]: err.message }));
+    } finally {
+      setDocumentBusy((b) => ({ ...b, [key]: false }));
+    }
   };
 
   const handleSubmit = () => {
@@ -432,9 +470,32 @@ const ApplicationForm = () => {
                   <div>
                     <span className="label">{d.label}</span>
                     {d.sub && <span className="sub">{d.sub}</span>}
+                    {documentErrors[d.key] && (
+                      <span className="sub" style={{ color: "#9a1c1c" }}>
+                        {documentErrors[d.key]}
+                      </span>
+                    )}
                   </div>
                   {documents[d.key] ? (
-                    <span className="file-name">✓ {documents[d.key]}</span>
+                    <span className="af-doc-uploaded">
+                      <a
+                        href={documents[d.key].dataUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="file-name"
+                      >
+                        ✓ {documents[d.key].name}
+                      </a>
+                      <button
+                        type="button"
+                        className="af-doc-remove"
+                        onClick={() => handleFile(d.key, null)}
+                      >
+                        Remove
+                      </button>
+                    </span>
+                  ) : documentBusy[d.key] ? (
+                    <span className="file-name">Processing…</span>
                   ) : (
                     <input type="file" onChange={(e) => handleFile(d.key, e.target.files?.[0])} />
                   )}
@@ -494,7 +555,7 @@ const ApplicationForm = () => {
                   {docs.map((d) => (
                     <div className="af-review-item" key={d.key}>
                       <p className="k">{d.label}</p>
-                      <p className="v">{documents[d.key] || "Not attached yet"}</p>
+                      <p className="v">{documents[d.key]?.name || "Not attached yet"}</p>
                     </div>
                   ))}
                 </div>

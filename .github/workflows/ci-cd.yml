@@ -1,0 +1,81 @@
+name: CI/CD
+
+# Branch -> environment mapping:
+#   develop -> development
+#   uat     -> uat
+#   main    -> production
+#
+# Every push/PR builds the right environment so breakages are caught early.
+# Deploys only run on a push (not a PR) and only after a successful build.
+# The `environment:` key ties each job to a GitHub Environment of the same
+# name, so once a hosting target is chosen you can add its secrets/URL under
+# Settings -> Environments without touching this file, and turn on required
+# reviewers for "production" there if you want a manual approval gate.
+
+on:
+  push:
+    branches: [develop, uat, main]
+  pull_request:
+    branches: [develop, uat, main]
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: FrontEnd/components
+
+jobs:
+  determine-environment:
+    runs-on: ubuntu-latest
+    outputs:
+      env_name: ${{ steps.set-env.outputs.env_name }}
+    steps:
+      - id: set-env
+        run: |
+          case "${{ github.base_ref || github.ref_name }}" in
+            main) echo "env_name=production" >> "$GITHUB_OUTPUT" ;;
+            uat) echo "env_name=uat" >> "$GITHUB_OUTPUT" ;;
+            *) echo "env_name=development" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  build:
+    needs: determine-environment
+    runs-on: ubuntu-latest
+    env:
+      ENV_NAME: ${{ needs.determine-environment.outputs.env_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: FrontEnd/components/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run "build:$ENV_NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ needs.determine-environment.outputs.env_name }}
+          path: FrontEnd/components/dist
+          retention-days: 14
+
+  deploy:
+    needs: [determine-environment, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: ${{ needs.determine-environment.outputs.env_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-${{ needs.determine-environment.outputs.env_name }}
+          path: dist
+
+      - name: Deploy
+        run: |
+          echo "No hosting target is wired up yet for '${{ needs.determine-environment.outputs.env_name }}'."
+          echo "The built site is ready in ./dist and attached to this run as an artifact."
+          echo "Once a host is chosen (Netlify/Vercel/GitHub Pages/own server), replace this"
+          echo "step with its deploy action/CLI call, using secrets from the"
+          echo "'${{ needs.determine-environment.outputs.env_name }}' GitHub Environment."

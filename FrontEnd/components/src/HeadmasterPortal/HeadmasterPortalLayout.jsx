@@ -14,6 +14,8 @@ import {
 import { getCurrentHeadmaster } from "./useCurrentHeadmaster";
 import { pendingAccountRequests } from "../AdminPortal/approvals";
 import hibsLogo from "../../image/HIB_n.jpeg";
+import { useIdleSession } from "../sessionTimeout/useIdleSession";
+import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
 const TABS = [
   { to: "home", label: "Dashboard", Icon: IconDashboard },
@@ -37,6 +39,13 @@ const HeadmasterPortalLayout = () => {
   const location = useLocation();
   const headmaster = getCurrentHeadmaster();
   const currentTab = TABS.find((t) => location.pathname.endsWith(t.to));
+
+  const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
+    role: "headmaster",
+    accountId: headmaster?.id,
+    enabled: Boolean(headmaster),
+    navigate,
+  });
 
   if (!headmaster) {
     return (
@@ -62,6 +71,12 @@ const HeadmasterPortalLayout = () => {
 
   return (
     <div className="admin-shell">
+      <IdleWarningModal
+        open={warning}
+        secondsLeft={secondsLeft}
+        onStay={stayActive}
+        onLogoutNow={logoutNow}
+      />
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">
           <img src={hibsLogo} alt="HIBS logo" className="admin-sidebar-logo" />
@@ -83,7 +98,7 @@ const HeadmasterPortalLayout = () => {
           ))}
         </nav>
 
-        <button className="admin-sidebar-logout" onClick={() => navigate("/")}>
+        <button className="admin-sidebar-logout" onClick={logoutNow}>
           <IconLogout />
           Log Out
         </button>
@@ -101,7 +116,7 @@ const HeadmasterPortalLayout = () => {
               <span className="admin-user-avatar">{initials(headmaster.name)}</span>
               <span className="admin-user-name">{headmaster.name}</span>
             </div>
-            <button className="admin-logout-btn" onClick={() => navigate("/")}>
+            <button className="admin-logout-btn" onClick={logoutNow}>
               Log out
             </button>
           </div>

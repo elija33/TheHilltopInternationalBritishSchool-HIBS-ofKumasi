@@ -15,3 +15,11 @@ export const getLoggedInHeadmasterId = () => {
     return null;
   }
 };
+
+export const clearLoggedInHeadmasterId = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+};

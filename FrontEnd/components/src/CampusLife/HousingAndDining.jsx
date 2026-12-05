@@ -6,7 +6,7 @@ import room1 from "../../image/room1.jpg";
 const infoCards = [
   {
     title: "Boarding Facilities",
-    to: "/#boarding",
+    to: "/boarding-checklist",
     image: room1,
     body: "HIBS provides supervised, on-campus boarding accommodation with round-the-clock pastoral care from resident staff, in a secure and family-oriented environment.",
   },

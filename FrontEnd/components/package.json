@@ -3,8 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode development",
     "build": "vite build",
+    "build:development": "vite build --mode development",
+    "build:uat": "vite build --mode uat",
+    "build:production": "vite build --mode production",
     "preview": "vite preview"
   },
   "dependencies": {

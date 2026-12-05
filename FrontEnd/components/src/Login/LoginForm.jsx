@@ -1,10 +1,13 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { LOGOUT_REASON_MESSAGES } from "../sessionTimeout/config";
 
 const LoginForm = ({ role = "User", redirectTo = "/", onBeforeNavigate }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const logoutNotice = LOGOUT_REASON_MESSAGES[searchParams.get("reason")];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,6 +22,8 @@ const LoginForm = ({ role = "User", redirectTo = "/", onBeforeNavigate }) => {
   return (
     <form className="login-form" onSubmit={handleSubmit}>
       <div className="login-card-title">{title}</div>
+
+      {logoutNotice && <p className="login-logout-notice">{logoutNotice}</p>}
 
       <div className="form-group">
         <label htmlFor="username">Username</label>

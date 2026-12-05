@@ -436,6 +436,16 @@ body {
   font-weight: 600;
 }
 
+.login-logout-notice {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  margin: -0.4rem 0 1rem;
+}
+
 .login-form .form-group {
   margin-bottom: 0.9rem;
   text-align: left;

@@ -93,12 +93,26 @@ const Applications = () => {
                     )}
                     <p style={{ margin: "0 0 0.3rem" }}>
                       <strong>Documents attached:</strong>{" "}
-                      {Object.values(app.documents).filter(Boolean).length > 0
-                        ? Object.entries(app.documents)
-                            .filter(([, v]) => v)
-                            .map(([, v]) => v)
-                            .join(", ")
-                        : "None yet"}
+                      {Object.values(app.documents).filter(Boolean).length > 0 ? (
+                        Object.entries(app.documents)
+                          .filter(([, v]) => v)
+                          .map(([key, v], i, arr) => (
+                            <React.Fragment key={key}>
+                              {typeof v === "string" ? (
+                                // Older submissions, from before documents carried their
+                                // actual file content — nothing to open, just the name.
+                                v
+                              ) : (
+                                <a href={v.dataUrl} target="_blank" rel="noreferrer">
+                                  {v.name}
+                                </a>
+                              )}
+                              {i < arr.length - 1 ? ", " : ""}
+                            </React.Fragment>
+                          ))
+                      ) : (
+                        "None yet"
+                      )}
                     </p>
                   </div>
                 )}

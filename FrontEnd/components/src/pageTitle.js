@@ -17,6 +17,8 @@ const STATIC_TITLES = {
   "/visiting-hibs": "Visiting HIBS",
   "/tours-and-open-days": "Tours & Open Days",
   "/administrative-staff": "Administrative Staff",
+  "/alumni": "Alumni",
+  "/boarding-checklist": "Boarding Checklist",
   "/admission-process": "Admission Process",
   "/igcse": "IGCSE",
   "/a-level": "A Level",

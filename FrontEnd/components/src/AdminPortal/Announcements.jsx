@@ -1,6 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { announcements } from "./mockData";
 import { compressImageFile } from "./imageUpload";
+import { registerBeforeSessionEnd } from "../sessionTimeout/draftSave";
+
+// Demonstrates the idle-timeout spec's "save unsaved drafts before logout"
+// requirement — this composer is the clearest candidate for it in the admin
+// portal, since typing a title/body and getting idle-logged-out mid-draft
+// would otherwise lose it. Other in-progress admin forms can register the
+// same way via registerBeforeSessionEnd.
+const DRAFT_KEY = "hibs_announcement_draft";
 
 const AUDIENCE_LABEL = {
   school: "Whole school",
@@ -29,8 +37,53 @@ const Announcements = () => {
   const [uploadedPreview, setUploadedPreview] = useState(null);
   const [imageError, setImageError] = useState("");
   const [imageBusy, setImageBusy] = useState(false);
+  const [restoredNotice, setRestoredNotice] = useState(false);
 
   const isMainPage = audience === "main_page";
+
+  // Restore a draft saved by the idle-timeout logout flow, once on mount.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      setTitle(draft.title || "");
+      setBody(draft.body || "");
+      setAudience(draft.audience || "school");
+      setClassName(draft.className || "");
+      setCategory(draft.category || MAIN_PAGE_CATEGORIES[0]);
+      setPinned(Boolean(draft.pinned));
+      setUrgent(Boolean(draft.urgent));
+      setUploadedPreview(draft.uploadedPreview || null);
+      setRestoredNotice(true);
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Corrupt/unreadable draft — nothing to restore.
+    }
+  }, []);
+
+  // Kept current every render so the beforeSessionEnd callback (registered
+  // once below) always saves the latest values, not whatever was in scope
+  // when it was registered.
+  const formRef = useRef({});
+  formRef.current = { title, body, audience, className, category, pinned, urgent, uploadedPreview };
+
+  useEffect(
+    () =>
+      registerBeforeSessionEnd(() => {
+        const draft = formRef.current;
+        try {
+          if (draft.title.trim() || draft.body.trim()) {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+          } else {
+            localStorage.removeItem(DRAFT_KEY);
+          }
+        } catch {
+          // Storage full/unavailable — logout proceeds regardless.
+        }
+      }),
+    [],
+  );
 
   const handleImageFile = async (e) => {
     const file = e.target.files?.[0];
@@ -74,6 +127,12 @@ const Announcements = () => {
     setImage("");
     setUploadedPreview(null);
     setImageError("");
+    setRestoredNotice(false);
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // ignore
+    }
     forceRender((n) => n + 1);
   };
 
@@ -81,6 +140,11 @@ const Announcements = () => {
     <div>
       <form className="admin-section-card" onSubmit={handleSubmit}>
         <h2>New announcement</h2>
+        {restoredNotice && (
+          <p className="portal-notice">
+            Restored your unsaved draft from before you were signed out.
+          </p>
+        )}
         <div className="portal-field">
           <label htmlFor="ann-title">Title</label>
           <input id="ann-title" value={title} onChange={(e) => setTitle(e.target.value)} />

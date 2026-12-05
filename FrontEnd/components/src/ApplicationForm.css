@@ -265,6 +265,26 @@
   color: var(--green-dark);
 }
 
+.af-doc-uploaded {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.af-doc-remove {
+  border: none;
+  background: none;
+  color: #9a1c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.af-doc-remove:hover {
+  text-decoration: underline;
+}
+
 .af-review-section {
   margin-bottom: 1.5rem;
 }

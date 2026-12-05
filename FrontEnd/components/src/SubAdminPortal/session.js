@@ -18,3 +18,11 @@ export const getLoggedInSubAdminId = () => {
     return null;
   }
 };
+
+export const clearLoggedInSubAdminId = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+};

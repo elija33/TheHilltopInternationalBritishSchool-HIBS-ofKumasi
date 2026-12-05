@@ -15,3 +15,11 @@ export const getLoggedInAccountantId = () => {
     return null;
   }
 };
+
+export const clearLoggedInAccountantId = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+};

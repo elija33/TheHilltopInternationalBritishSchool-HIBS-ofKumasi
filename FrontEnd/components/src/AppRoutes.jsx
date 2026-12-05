@@ -10,6 +10,7 @@ import TeachingStaff from "./AboutHIBS/TeachingStaff";
 import VisitingHIBS from "./AboutHIBS/VisitingHIBS";
 import ToursAndOpenDays from "./AboutHIBS/ToursAndOpenDays";
 import PTA from "./AboutHIBS/PTA";
+import Alumni from "./AboutHIBS/Alumni";
 import AdministrativeStaff from "./Admission/AdministrativeStaff";
 import AdmissionProcess from "./Admission/AdmissionProcess";
 import IGCSE from "./IGCSE/IGCSE";
@@ -20,6 +21,7 @@ import FAQs from "./FAQs/FAQs";
 import HousingAndDining from "./CampusLife/HousingAndDining";
 import TechnologyOnCampus from "./CampusLife/TechnologyOnCampus";
 import Sports from "./CampusLife/Sports";
+import BoardingChecklist from "./CampusLife/BoardingChecklist";
 import StudentLogin from "./Login/StudentLogin";
 import TeacherLogin from "./Login/TeacherLogin";
 import ParentLogin from "./Login/ParentLogin";
@@ -57,6 +59,8 @@ import AdminCarousel from "./AdminPortal/Carousel";
 import AdminPhotos from "./AdminPortal/Photos";
 import AdminTeachingStaff from "./AdminPortal/TeachingStaffAdmin";
 import AdminAdministrativeStaff from "./AdminPortal/AdministrativeStaff";
+import AdminAlumni from "./AdminPortal/Alumni";
+import AdminBoardingChecklist from "./AdminPortal/BoardingChecklist";
 import AdminMessages from "./AdminPortal/Messages";
 import AdminVisits from "./AdminPortal/Visits";
 import AdminPta from "./AdminPortal/Pta";
@@ -75,6 +79,7 @@ import SubAdminClasses from "./SubAdminPortal/Classes";
 import SubAdminPhotos from "./SubAdminPortal/Photos";
 import SubAdminTeachingStaff from "./SubAdminPortal/TeachingStaff";
 import SubAdminAdministrativeStaff from "./SubAdminPortal/AdministrativeStaff";
+import SubAdminAlumni from "./SubAdminPortal/Alumni";
 import SubAdminPta from "./SubAdminPortal/Pta";
 import { getCurrentSubAdmin } from "./SubAdminPortal/useCurrentSubAdmin";
 import HeadmasterLogin from "./Login/HeadmasterLogin";
@@ -110,6 +115,7 @@ const AppRoutes = () => {
       <Route path="/visiting-hibs" element={<VisitingHIBS />} />
       <Route path="/tours-and-open-days" element={<ToursAndOpenDays />} />
       <Route path="/pta" element={<PTA />} />
+      <Route path="/alumni" element={<Alumni />} />
       <Route path="/administrative-staff" element={<AdministrativeStaff />} />
       <Route path="/admission-process" element={<AdmissionProcess />} />
       <Route path="/igcse" element={<IGCSE />} />
@@ -119,6 +125,7 @@ const AppRoutes = () => {
       <Route path="/housing-and-dining" element={<HousingAndDining />} />
       <Route path="/technology-on-campus" element={<TechnologyOnCampus />} />
       <Route path="/sports" element={<Sports />} />
+      <Route path="/boarding-checklist" element={<BoardingChecklist />} />
       <Route path="/login/student" element={<StudentLogin />} />
       <Route path="/login/teacher" element={<TeacherLogin />} />
       <Route path="/login/parent" element={<ParentLogin />} />
@@ -172,6 +179,8 @@ const AppRoutes = () => {
         <Route path="photos" element={<AdminPhotos />} />
         <Route path="teaching-staff" element={<AdminTeachingStaff />} />
         <Route path="admin-staff" element={<AdminAdministrativeStaff />} />
+        <Route path="alumni" element={<AdminAlumni />} />
+        <Route path="boarding-checklist" element={<AdminBoardingChecklist />} />
         <Route path="pta" element={<AdminPta />} />
         <Route path="messages" element={<AdminMessages />} />
         <Route path="visits" element={<AdminVisits />} />
@@ -210,6 +219,7 @@ const AppRoutes = () => {
         <Route path="photos" element={<SubAdminPhotos />} />
         <Route path="teaching-staff" element={<SubAdminTeachingStaff />} />
         <Route path="admin-staff" element={<SubAdminAdministrativeStaff />} />
+        <Route path="alumni" element={<SubAdminAlumni />} />
         <Route path="pta" element={<SubAdminPta />} />
         <Route path="visits" element={<AdminVisits />} />
       </Route>

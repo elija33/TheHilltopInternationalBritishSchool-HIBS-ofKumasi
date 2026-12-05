@@ -15,6 +15,8 @@ import {
   IconLogout,
 } from "../AdminPortal/icons";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
+import { useIdleSession } from "../sessionTimeout/useIdleSession";
+import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
 const TABS = [
   { to: "home", label: "Dashboard", Icon: IconDashboard },
@@ -27,6 +29,7 @@ const TABS = [
   { to: "photos", label: "Photos", Icon: IconUpload },
   { to: "teaching-staff", label: "Teaching Staff", Icon: IconPeople },
   { to: "admin-staff", label: "Administrative Staff", Icon: IconPeople },
+  { to: "alumni", label: "Alumni", Icon: IconPeople },
   { to: "pta", label: "PTA", Icon: IconPeople },
   { to: "visits", label: "Tours & Visits", Icon: IconHome },
 ];
@@ -44,6 +47,13 @@ const SubAdminPortalLayout = () => {
   const location = useLocation();
   const subAdmin = getCurrentSubAdmin();
   const currentTab = TABS.find((t) => location.pathname.endsWith(t.to));
+
+  const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
+    role: "subadmin",
+    accountId: subAdmin?.id,
+    enabled: Boolean(subAdmin),
+    navigate,
+  });
 
   if (!subAdmin) {
     return (
@@ -69,6 +79,12 @@ const SubAdminPortalLayout = () => {
 
   return (
     <div className="admin-shell">
+      <IdleWarningModal
+        open={warning}
+        secondsLeft={secondsLeft}
+        onStay={stayActive}
+        onLogoutNow={logoutNow}
+      />
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">The Hilltop International British School</div>
 
@@ -87,7 +103,7 @@ const SubAdminPortalLayout = () => {
           ))}
         </nav>
 
-        <button className="admin-sidebar-logout" onClick={() => navigate("/")}>
+        <button className="admin-sidebar-logout" onClick={logoutNow}>
           <IconLogout />
           Log Out
         </button>
@@ -104,7 +120,7 @@ const SubAdminPortalLayout = () => {
               <span className="admin-user-avatar">{initials(subAdmin.name)}</span>
               <span className="admin-user-name">{subAdmin.name}</span>
             </div>
-            <button className="admin-logout-btn" onClick={() => navigate("/")}>
+            <button className="admin-logout-btn" onClick={logoutNow}>
               Log out
             </button>
           </div>

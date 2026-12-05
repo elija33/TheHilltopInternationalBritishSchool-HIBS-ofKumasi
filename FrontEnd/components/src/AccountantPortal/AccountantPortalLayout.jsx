@@ -10,6 +10,8 @@ import {
   IconLogout,
 } from "../AdminPortal/icons";
 import { getCurrentAccountant } from "./useCurrentAccountant";
+import { useIdleSession } from "../sessionTimeout/useIdleSession";
+import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
 const TABS = [
   { to: "home", label: "Dashboard", Icon: IconDashboard },
@@ -30,6 +32,13 @@ const AccountantPortalLayout = () => {
   const location = useLocation();
   const accountant = getCurrentAccountant();
   const currentTab = TABS.find((t) => location.pathname.endsWith(t.to));
+
+  const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
+    role: "accountant",
+    accountId: accountant?.id,
+    enabled: Boolean(accountant),
+    navigate,
+  });
 
   if (!accountant) {
     return (
@@ -56,6 +65,12 @@ const AccountantPortalLayout = () => {
 
   return (
     <div className="admin-shell">
+      <IdleWarningModal
+        open={warning}
+        secondsLeft={secondsLeft}
+        onStay={stayActive}
+        onLogoutNow={logoutNow}
+      />
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">The Hilltop International British School</div>
 
@@ -74,7 +89,7 @@ const AccountantPortalLayout = () => {
           ))}
         </nav>
 
-        <button className="admin-sidebar-logout" onClick={() => navigate("/")}>
+        <button className="admin-sidebar-logout" onClick={logoutNow}>
           <IconLogout />
           Log Out
         </button>
@@ -91,7 +106,7 @@ const AccountantPortalLayout = () => {
               <span className="admin-user-avatar">{initials(accountant.name)}</span>
               <span className="admin-user-name">{accountant.name}</span>
             </div>
-            <button className="admin-logout-btn" onClick={() => navigate("/")}>
+            <button className="admin-logout-btn" onClick={logoutNow}>
               Log out
             </button>
           </div>

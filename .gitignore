@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+
+# Per-environment local overrides only — the committed .env.development/
+# .env.uat/.env.production files (no .local suffix) hold no secrets today
+# and are meant to be shared, so they are NOT ignored.
+.env*.local

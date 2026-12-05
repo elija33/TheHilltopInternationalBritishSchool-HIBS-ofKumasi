@@ -4,6 +4,8 @@ import "../StudentPortal/StudentPortal.css";
 import "./AdminPortal.css";
 import { admin } from "./mockData";
 import { contactMessages, subscribeToContactMessages } from "./contactMessages";
+import { useIdleSession } from "../sessionTimeout/useIdleSession";
+import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 import {
   IconDashboard,
   IconPeople,
@@ -37,6 +39,8 @@ const TABS = [
   { to: "photos", label: "Photos", Icon: IconUpload },
   { to: "teaching-staff", label: "Teaching Staff", Icon: IconPeople },
   { to: "admin-staff", label: "Administrative Staff", Icon: IconPeople },
+  { to: "alumni", label: "Alumni", Icon: IconPeople },
+  { to: "boarding-checklist", label: "Boarding Checklist", Icon: IconHome },
   { to: "pta", label: "PTA", Icon: IconPeople },
   { to: "messages", label: "Messages", Icon: IconBell },
   { to: "visits", label: "Tours & Visits", Icon: IconHome },
@@ -59,8 +63,24 @@ const AdminPortalLayout = () => {
 
   useEffect(() => subscribeToContactMessages(() => forceRender((n) => n + 1)), []);
 
+  // There's only ever one "School Office" admin account in this demo (no
+  // login creates a per-admin id), so a fixed accountId is enough to key
+  // the simulated session on — see sessionTimeout/sessionStore.js.
+  const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
+    role: "admin",
+    accountId: "school-office",
+    enabled: true,
+    navigate,
+  });
+
   return (
     <div className="admin-shell">
+      <IdleWarningModal
+        open={warning}
+        secondsLeft={secondsLeft}
+        onStay={stayActive}
+        onLogoutNow={logoutNow}
+      />
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">The Hilltop International British School</div>
 
@@ -79,7 +99,7 @@ const AdminPortalLayout = () => {
           ))}
         </nav>
 
-        <button className="admin-sidebar-logout" onClick={() => navigate("/")}>
+        <button className="admin-sidebar-logout" onClick={logoutNow}>
           <IconLogout />
           Log Out
         </button>
@@ -101,7 +121,7 @@ const AdminPortalLayout = () => {
               <span className="admin-user-avatar">{initials(admin.name)}</span>
               <span className="admin-user-name">{admin.name}</span>
             </div>
-            <button className="admin-logout-btn" onClick={() => navigate("/")}>
+            <button className="admin-logout-btn" onClick={logoutNow}>
               Log out
             </button>
           </div>
