@@ -8,9 +8,15 @@ name: CI/CD
 # Every push/PR builds the right environment so breakages are caught early.
 # Deploys only run on a push (not a PR) and only after a successful build.
 # The `environment:` key ties each job to a GitHub Environment of the same
-# name, so once a hosting target is chosen you can add its secrets/URL under
-# Settings -> Environments without touching this file, and turn on required
-# reviewers for "production" there if you want a manual approval gate.
+# name, so you can add secrets/URLs under Settings -> Environments without
+# touching this file, and turn on required reviewers for "production" there
+# if you want a manual approval gate.
+#
+# Production hosting: Railway, connected directly to the GitHub repo (its
+# own GitHub App watches the `main` branch and builds/deploys on push using
+# FrontEnd/components/railway.json). That's independent of this workflow —
+# this job's "deploy" step below is still just a placeholder for uat/development,
+# which don't have a host yet.
 
 on:
   push:
