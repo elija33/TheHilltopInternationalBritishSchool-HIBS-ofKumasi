@@ -34,7 +34,9 @@ const AccountantLogin = () => {
       <LoginForm
         role="Accountant"
         redirectTo="/portal/accountant/home"
-        onBeforeNavigate={(username) => setLoggedInAccountantId(resolveAccountant(username))}
+        roleKey="accountant"
+        resolveAccountId={resolveAccountant}
+        onBeforeNavigate={(username, accountId) => setLoggedInAccountantId(accountId)}
       />
     </div>
   );

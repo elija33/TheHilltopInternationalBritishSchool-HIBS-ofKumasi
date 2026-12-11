@@ -34,7 +34,9 @@ const HeadmasterLogin = () => {
       <LoginForm
         role="Headmaster"
         redirectTo="/portal/headmaster/home"
-        onBeforeNavigate={(username) => setLoggedInHeadmasterId(resolveHeadmaster(username))}
+        roleKey="headmaster"
+        resolveAccountId={resolveHeadmaster}
+        onBeforeNavigate={(username, accountId) => setLoggedInHeadmasterId(accountId)}
       />
     </div>
   );

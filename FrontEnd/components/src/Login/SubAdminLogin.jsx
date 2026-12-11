@@ -34,7 +34,9 @@ const SubAdminLogin = () => {
       <LoginForm
         role="Sub Admin"
         redirectTo="/portal/subadmin/home"
-        onBeforeNavigate={(username) => setLoggedInSubAdminId(resolveSubAdmin(username))}
+        roleKey="subadmin"
+        resolveAccountId={resolveSubAdmin}
+        onBeforeNavigate={(username, accountId) => setLoggedInSubAdminId(accountId)}
       />
     </div>
   );

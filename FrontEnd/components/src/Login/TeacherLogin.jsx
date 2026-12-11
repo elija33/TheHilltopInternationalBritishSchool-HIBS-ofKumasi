@@ -24,7 +24,9 @@ const TeacherLogin = () => {
       <LoginForm
         role="Teacher"
         redirectTo="/portal/teacher/home"
-        onBeforeNavigate={(username) => setLoggedInTeacherId(resolveTeacher(username))}
+        roleKey="teacher"
+        resolveAccountId={resolveTeacher}
+        onBeforeNavigate={(username, accountId) => setLoggedInTeacherId(accountId)}
       />
     </div>
   );

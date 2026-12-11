@@ -4,7 +4,7 @@
 // Studies mid-term) show up here as the pending correction requests a
 // teacher would actually file to fix them.
 
-export const admin = { name: "School Office" };
+export const admin = { name: "School Office", email: "office@hibs.edu.gh" };
 
 // Headmasters oversee a set of classes (e.g. one over JHS 1-3, another over
 // Primary 1-6) — reusing the two real Head of School / Headmistress figures
