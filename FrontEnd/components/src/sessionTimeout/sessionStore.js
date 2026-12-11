@@ -99,7 +99,11 @@ export const isAccountActive = (role, accountId) => {
 // round trip to hook a real login into.
 export const ensureSession = (role, accountId) => {
   const key = sessionKey(role, accountId);
-  if (!sessions[key]) {
+  // A revoked record must NOT be reused — reaching the portal layout again
+  // (even via the click-through "login") is a new login event and deserves
+  // a fresh session, otherwise a single revoke (idle timeout, disable,
+  // logout) permanently soft-locks that role+account out forever.
+  if (!sessions[key] || sessions[key].revokedAt) {
     const now = Date.now();
     sessions[key] = {
       role,
