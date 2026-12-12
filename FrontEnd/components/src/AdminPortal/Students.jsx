@@ -1,79 +1,67 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { students } from "./mockData";
 import { CLASS_LIST } from "./teacherData";
 
-const Students = () => {
+const Students = ({ basePath = "/portal/admin" }) => {
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("ALL");
-  const [, forceRender] = useState(0);
-  const [name, setName] = useState("");
-  const [className, setClassName] = useState(CLASS_LIST[0]);
-  const [added, setAdded] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!name) return;
-    students.push({ name, class: className, status: "active" });
-    setName("");
-    setAdded(true);
-    forceRender((n) => n + 1);
-  };
 
   const filtered = students.filter(
     (s) =>
       (classFilter === "ALL" || s.class === classFilter) &&
-      `${s.name} ${s.class}`.toLowerCase().includes(query.toLowerCase()),
+      `${s.name} ${s.class} ${s.id || ""}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
   );
 
   return (
     <div>
-      <form className="admin-section-card" onSubmit={handleSubmit}>
-        <h2>New Student</h2>
-        <div className="portal-field">
-          <label htmlFor="student-name">Full name</label>
-          <input
-            id="student-name"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setAdded(false);
-            }}
-            placeholder="e.g. Kofi Darko"
-          />
-        </div>
-        <div className="portal-field">
-          <label htmlFor="student-class">Class</label>
-          <select
-            id="student-class"
-            className="portal-select"
-            value={className}
-            onChange={(e) => {
-              setClassName(e.target.value);
-              setAdded(false);
+      <div
+        className="admin-section-card"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div>
+          <h2 style={{ margin: 0 }}>Students</h2>
+          <p
+            style={{
+              fontSize: "0.85rem",
+              color: "var(--muted)",
+              margin: "0.3rem 0 0",
             }}
           >
-            {CLASS_LIST.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            {students.length} student{students.length === 1 ? "" : "s"} on file.
+          </p>
         </div>
-        <button type="submit" className="portal-link-btn">
-          Add student
+        <button
+          className="portal-link-btn"
+          onClick={() => navigate(`${basePath}/students/new`)}
+        >
+          New Student
         </button>
-        {added && <p className="portal-success">Student added.</p>}
-      </form>
+      </div>
 
       <div className="portal-toolbar">
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "1rem",
+            flexWrap: "wrap",
+          }}
+        >
           <div>
             <label htmlFor="student-search">Search</label>
             <input
               id="student-search"
               className="portal-select"
               type="text"
-              placeholder="Search by name or class"
+              placeholder="Student ID, Name, or Class"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               style={{ minWidth: "220px" }}
@@ -106,6 +94,7 @@ const Students = () => {
             <table className="portal-table">
               <thead>
                 <tr>
+                  <th>Student ID</th>
                   <th>Name</th>
                   <th>Class</th>
                   <th>Status</th>
@@ -114,12 +103,15 @@ const Students = () => {
               <tbody>
                 {filtered.map((s) => (
                   <tr key={s.name}>
+                    <td style={{ fontFamily: "monospace" }}>{s.id || "—"}</td>
                     <td>{s.name}</td>
                     <td>{s.class}</td>
                     <td>
                       <span
                         className={`portal-badge ${
-                          s.status === "active" ? "status-present" : "status-not_recorded"
+                          s.status === "active"
+                            ? "status-present"
+                            : "status-not_recorded"
                         }`}
                       >
                         {s.status === "active" ? "Active" : "Past student"}

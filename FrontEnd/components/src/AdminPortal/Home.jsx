@@ -3,22 +3,25 @@ import { Link } from "react-router-dom";
 import { students, teachers, pendingCorrections, subjectPublishing } from "./mockData";
 import { IconPeople, IconGear, IconEdit, IconUpload } from "./icons";
 
-const activeStudents = students.filter((s) => s.status === "active").length;
-const unpublished = subjectPublishing.filter((s) => !s.published).length;
-
-const STATS = [
-  { label: "Active Students", value: activeStudents, color: "blue", Icon: IconPeople },
-  { label: "Teaching Staff", value: teachers.length, color: "green", Icon: IconGear },
-  {
-    label: "Pending Grade Corrections",
-    value: pendingCorrections.length,
-    color: "orange",
-    Icon: IconEdit,
-  },
-  { label: "Subjects Not Published", value: unpublished, color: "purple", Icon: IconUpload },
-];
-
 const Home = () => {
+  // Recomputed on every render (not cached at module scope) so students
+  // created elsewhere — e.g. the New Student wizard — are reflected as soon
+  // as this page is visited.
+  const activeStudents = students.filter((s) => s.status === "active").length;
+  const unpublished = subjectPublishing.filter((s) => !s.published).length;
+
+  const STATS = [
+    { label: "Active Students", value: activeStudents, color: "blue", Icon: IconPeople },
+    { label: "Teaching Staff", value: teachers.length, color: "green", Icon: IconGear },
+    {
+      label: "Pending Grade Corrections",
+      value: pendingCorrections.length,
+      color: "orange",
+      Icon: IconEdit,
+    },
+    { label: "Subjects Not Published", value: unpublished, color: "purple", Icon: IconUpload },
+  ];
+
   return (
     <div>
       <div className="admin-stat-grid">

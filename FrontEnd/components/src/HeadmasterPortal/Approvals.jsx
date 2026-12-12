@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { students, parents } from "../AdminPortal/mockData";
+import { parents, addStudent } from "../AdminPortal/mockData";
 import { pendingAccountRequests } from "../AdminPortal/approvals";
 import {
   teacherRecords,
@@ -69,7 +69,7 @@ const Approvals = () => {
       });
       setTempPassword(generateTempPassword());
     } else if (req.type === "STUDENT") {
-      students.push({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
+      addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
     } else if (req.type === "PARENT") {
       parents.push({ ...req.proposedData });
     }

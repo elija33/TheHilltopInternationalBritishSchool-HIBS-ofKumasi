@@ -10,14 +10,10 @@ import {
   subscribeToTuitionRecords,
 } from "./tuitionStore";
 
-const activeStudents = students.filter((s) => s.status === "active");
-const classes = [...new Set(activeStudents.map((s) => s.class))].sort();
-
 const formatMoney = (n) => `₵${Number(n).toLocaleString()}`;
 
 const Tuition = () => {
   const [, forceRender] = useState(0);
-  const [selectedClass, setSelectedClass] = useState(classes[0] || "");
   const [term, setTerm] = useState(currentTerm.label);
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
@@ -26,6 +22,13 @@ const Tuition = () => {
   const accountant = getCurrentAccountant();
 
   useEffect(() => subscribeToTuitionRecords(() => forceRender((n) => n + 1)), []);
+
+  // Recomputed on every render (not cached at module scope) so students
+  // created elsewhere — e.g. the New Student wizard — show up here as soon
+  // as this page is visited.
+  const activeStudents = students.filter((s) => s.status === "active");
+  const classes = [...new Set(activeStudents.map((s) => s.class))].sort();
+  const [selectedClass, setSelectedClass] = useState(classes[0] || "");
 
   const studentsInClass = activeStudents.filter((s) => s.class === selectedClass);
 

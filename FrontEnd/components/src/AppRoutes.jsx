@@ -48,6 +48,7 @@ import AdminLogin from "./Login/AdminLogin";
 import AdminPortalLayout from "./AdminPortal/AdminPortalLayout";
 import AdminHome from "./AdminPortal/Home";
 import AdminStudents from "./AdminPortal/Students";
+import AdminAddStudentWizard from "./AdminPortal/AddStudentWizard";
 import AdminTeachers from "./AdminPortal/Teachers";
 import AdminTeacherRecord from "./AdminPortal/TeacherRecord";
 import AdminAddTeacherWizard from "./AdminPortal/AddTeacherWizard";
@@ -92,6 +93,7 @@ import HeadmasterSyllabus from "./HeadmasterPortal/Syllabus";
 import AccountantLogin from "./Login/AccountantLogin";
 import AccountantPortalLayout from "./AccountantPortal/AccountantPortalLayout";
 import AccountantHome from "./AccountantPortal/Home";
+import AccountantStudents from "./AccountantPortal/Students";
 import AccountantTuition from "./AccountantPortal/Tuition";
 import AccountantAnnouncements from "./AccountantPortal/Announcements";
 
@@ -168,6 +170,7 @@ const AppRoutes = () => {
         <Route path="home" element={<AdminHome />} />
         <Route path="applications" element={<AdminApplications />} />
         <Route path="students" element={<AdminStudents />} />
+        <Route path="students/new" element={<AdminAddStudentWizard />} />
         <Route path="teachers" element={<AdminTeachers />} />
         <Route path="teachers/new" element={<AdminAddTeacherWizard />} />
         <Route path="teachers/:id" element={<AdminTeacherRecord />} />
@@ -236,6 +239,7 @@ const AppRoutes = () => {
       <Route path="/portal/accountant" element={<AccountantPortalLayout />}>
         <Route index element={<AccountantHome />} />
         <Route path="home" element={<AccountantHome />} />
+        <Route path="students" element={<AccountantStudents />} />
         <Route path="tuition" element={<AccountantTuition />} />
         <Route path="announcements" element={<AccountantAnnouncements />} />
       </Route>

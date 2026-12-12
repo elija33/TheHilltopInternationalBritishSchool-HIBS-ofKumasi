@@ -4,6 +4,7 @@ import "../StudentPortal/StudentPortal.css";
 import "../AdminPortal/AdminPortal.css";
 import {
   IconDashboard,
+  IconPeople,
   IconCash,
   IconMegaphone,
   IconBell,
@@ -15,6 +16,7 @@ import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
 const TABS = [
   { to: "home", label: "Dashboard", Icon: IconDashboard },
+  { to: "students", label: "Students", Icon: IconPeople },
   { to: "tuition", label: "Post Tuition", Icon: IconCash },
   { to: "announcements", label: "Announcements", Icon: IconMegaphone },
 ];
