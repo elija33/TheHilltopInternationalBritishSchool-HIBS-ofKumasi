@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { CLASS_ROSTERS } from "../AdminPortal/teacherData";
+import { rosterForClass } from "../AdminPortal/teacherData";
 import { announcements } from "../AdminPortal/mockData";
 
 const Home = () => {
@@ -16,9 +16,9 @@ const Home = () => {
     0,
   );
   const totalStudents = new Set([
-    ...(isClassTeacher ? CLASS_ROSTERS[teacher.classTeacherOf] || [] : []),
+    ...(isClassTeacher ? rosterForClass(teacher.classTeacherOf) || [] : []),
     ...teacher.subjectAssignments.flatMap((a) =>
-      a.classes.flatMap((c) => CLASS_ROSTERS[c] || []),
+      a.classes.flatMap((c) => rosterForClass(c) || []),
     ),
   ]).size;
 

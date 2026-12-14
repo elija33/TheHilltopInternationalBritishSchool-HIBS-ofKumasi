@@ -1,13 +1,23 @@
 import React, { useState } from "react";
-import {
-  subjects,
-  previousTermSubjects,
-  currentTerm,
-  previousTerm,
-  settings,
-  classPosition,
-} from "./mockData";
+import { currentTerm, classRankingsEnabled, students } from "../AdminPortal/mockData";
+import { getCurrentStudent } from "./useCurrentStudent";
+import { getStudentRecord } from "./studentRecords";
 import { computeTermMark } from "./gradeUtils";
+
+// A classmate's average across their own published subjects, used to rank
+// the current student against active classmates with at least one
+// published mark — there's no "close out a term" feature anywhere in this
+// app, so this is computed live from the current term's real data rather
+// than a stored historical snapshot.
+const classmateAverage = (studentName) => {
+  const record = getStudentRecord(studentName);
+  const marks = record.subjects
+    .filter((s) => s.published)
+    .map((s) => computeTermMark(s.assessments))
+    .filter((m) => m !== null);
+  if (marks.length === 0) return null;
+  return marks.reduce((a, b) => a + b, 0) / marks.length;
+};
 
 const statusBadge = (status) => {
   const map = {
@@ -98,75 +108,60 @@ const SubjectCard = ({ subject }) => {
 };
 
 const Grades = () => {
-  const [term, setTerm] = useState("current");
-  const [showRanking, setShowRanking] = useState(settings.classRankingsEnabled);
+  const student = getCurrentStudent();
+  const record = getStudentRecord(student.name);
+  const [showRanking, setShowRanking] = useState(classRankingsEnabled);
+
+  const classmates = students.filter((s) => s.class === student.class && s.status === "active");
+  const ranked = classmates
+    .map((s) => ({ name: s.name, avg: classmateAverage(s.name) }))
+    .filter((c) => c.avg !== null)
+    .sort((a, b) => b.avg - a.avg);
+  const rank = ranked.findIndex((c) => c.name === student.name) + 1;
 
   return (
     <div>
       <div className="portal-toolbar">
         <div>
-          <label htmlFor="term-select">Term</label>
-          <select
-            id="term-select"
-            className="portal-select"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-          >
-            <option value="current">{currentTerm.label} (current)</option>
-            <option value="previous">{previousTerm.label}</option>
-          </select>
+          <label>Term</label>
+          <p className="readonly-value" style={{ margin: 0 }}>
+            {currentTerm.label}
+          </p>
         </div>
 
-        {term === "current" && (
-          <label className="portal-toggle">
-            <input
-              type="checkbox"
-              checked={showRanking}
-              onChange={(e) => setShowRanking(e.target.checked)}
-            />
-            Show class position (school setting, off by default)
-          </label>
-        )}
+        <label className="portal-toggle">
+          <input
+            type="checkbox"
+            checked={showRanking}
+            onChange={(e) => setShowRanking(e.target.checked)}
+          />
+          Show class position (school setting, off by default)
+        </label>
       </div>
 
-      {term === "previous" ? (
+      {showRanking && (
         <div className="portal-card">
-          <p className="portal-notice">
-            {previousTerm.label} — previous term, read-only.
+          <h2>Class position</h2>
+          {rank > 0 ? (
+            <p style={{ margin: 0 }}>
+              {rank} of {ranked.length}
+            </p>
+          ) : (
+            <p className="portal-empty">
+              Not enough published marks yet to calculate your class position.
+            </p>
+          )}
+        </div>
+      )}
+
+      {record.subjects.length === 0 ? (
+        <div className="portal-card">
+          <p className="portal-empty">
+            No grades have been published for {currentTerm.label} yet.
           </p>
-          <div className="portal-table-wrap">
-            <table className="portal-table">
-              <thead>
-                <tr>
-                  <th>Subject</th>
-                  <th>Term mark</th>
-                </tr>
-              </thead>
-              <tbody>
-                {previousTermSubjects.map((s) => (
-                  <tr key={s.id}>
-                    <td>{s.name}</td>
-                    <td>{s.termMark}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
       ) : (
-        <>
-          {showRanking && (
-            <div className="portal-card">
-              <h2>Class position</h2>
-              <p style={{ margin: 0 }}>
-                {classPosition.rank} of {classPosition.classSize}
-              </p>
-            </div>
-          )}
-          {subjects.map((s) => (
-            <SubjectCard key={s.id} subject={s} />
-          ))}
-        </>
+        record.subjects.map((s) => <SubjectCard key={s.id} subject={s} />)
       )}
     </div>
   );

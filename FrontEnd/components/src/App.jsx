@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import Footer from "./Footer/Footer";
 import AppRoutes from "./AppRoutes";
 import { getMainPageAnnouncements } from "./Home/announcementsUtils";
@@ -28,6 +28,14 @@ const App = () => {
   }, [location.pathname]);
 
   const urgentAnnouncement = getMainPageAnnouncements().find((a) => a.urgent);
+
+  // The "About" / "Admissions" / "Campus Life" nav items are dropdown
+  // triggers, not links themselves, so there's no route for NavLink to match
+  // against directly — highlight the trigger instead when the current page
+  // is one of its own dropdown items.
+  const aboutPaths = ["/who", "/board-of-directors", "/teaching-staff", "/pta", "/visiting-hibs"];
+  const admissionsPaths = ["/admission-process", "/a-level", "/administrative-staff"];
+  const campusLifePaths = ["/housing-and-dining", "/technology-on-campus", "/sports"];
 
   return (
     <div className="app-shell">
@@ -84,87 +92,87 @@ const App = () => {
             </Link>
 
             <nav className="hp-nav">
-              <Link to="/" className="hp-nav-link">
+              <NavLink to="/" end className="hp-nav-link">
                 Home
-              </Link>
+              </NavLink>
               <div className="hp-nav-item">
                 <a
                   href="#"
-                  className="hp-nav-link"
+                  className={`hp-nav-link${aboutPaths.includes(location.pathname) ? " active" : ""}`}
                   onClick={(e) => e.preventDefault()}
                 >
                   About
                 </a>
                 <ul className="hp-dropdown">
                   <li>
-                    <Link to="/who">Who We Are</Link>
+                    <NavLink to="/who">Who We Are</NavLink>
                   </li>
                   <li>
-                    <Link to="/board-of-directors">Board of Directors</Link>
+                    <NavLink to="/board-of-directors">Board of Directors</NavLink>
                   </li>
                   <li>
-                    <Link to="/teaching-staff">Teaching Staff</Link>
+                    <NavLink to="/teaching-staff">Teaching Staff</NavLink>
                   </li>
                   <li>
-                    <Link to="/pta">PTA</Link>
+                    <NavLink to="/pta">PTA</NavLink>
                   </li>
                   <li>
-                    <Link to="/visiting-hibs">Visiting HIBS</Link>
+                    <NavLink to="/visiting-hibs">Visiting HIBS</NavLink>
                   </li>
                 </ul>
               </div>
               <div className="hp-nav-item">
                 <a
                   href="#"
-                  className="hp-nav-link"
+                  className={`hp-nav-link${admissionsPaths.includes(location.pathname) ? " active" : ""}`}
                   onClick={(e) => e.preventDefault()}
                 >
                   Admissions
                 </a>
                 <ul className="hp-dropdown">
                   <li>
-                    <Link to="/admission-process">Admission Process</Link>
+                    <NavLink to="/admission-process">Admission Process</NavLink>
                   </li>
                   <li>
-                    <Link to="/a-level">A Level</Link>
+                    <NavLink to="/a-level">A Level</NavLink>
                   </li>
                   <li>
-                    <Link to="/administrative-staff">Administrative Staff</Link>
+                    <NavLink to="/administrative-staff">Administrative Staff</NavLink>
                   </li>
                 </ul>
               </div>
               <div className="hp-nav-item">
                 <a
                   href="#"
-                  className="hp-nav-link"
+                  className={`hp-nav-link${campusLifePaths.includes(location.pathname) ? " active" : ""}`}
                   onClick={(e) => e.preventDefault()}
                 >
                   Campus Life
                 </a>
                 <ul className="hp-dropdown">
                   <li>
-                    <Link to="/housing-and-dining">Housing & Dining</Link>
+                    <NavLink to="/housing-and-dining">Housing & Dining</NavLink>
                   </li>
                   <li>
-                    <Link to="/technology-on-campus">Technology on Campus</Link>
+                    <NavLink to="/technology-on-campus">Technology on Campus</NavLink>
                   </li>
                   <li>
-                    <Link to="/sports">Sports</Link>
+                    <NavLink to="/sports">Sports</NavLink>
                   </li>
                 </ul>
               </div>
-              <Link to="/igcse" className="hp-nav-link">
+              <NavLink to="/igcse" className="hp-nav-link">
                 IGCSE
-              </Link>
-              <Link to="/faqs" className="hp-nav-link">
+              </NavLink>
+              <NavLink to="/faqs" className="hp-nav-link">
                 FAQs
-              </Link>
+              </NavLink>
               {/* <Link to="/#media" className="hp-nav-link">
                 Media
               </Link> */}
-              <Link to="/contact-us" className="hp-nav-link">
+              <NavLink to="/contact-us" className="hp-nav-link">
                 Contact
-              </Link>
+              </NavLink>
             </nav>
 
             <Link to="/apply" className="hp-apply-btn">

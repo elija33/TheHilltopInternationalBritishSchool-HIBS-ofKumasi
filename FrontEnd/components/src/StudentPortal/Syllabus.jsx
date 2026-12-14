@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { syllabus } from "./mockData";
+import { getCurrentStudent } from "./useCurrentStudent";
+import { getStudentRecord } from "./studentRecords";
 
 const DocumentLink = ({ subject }) => {
   const [state, setState] = useState("idle");
@@ -46,30 +47,33 @@ const DocumentLink = ({ subject }) => {
 };
 
 const Syllabus = () => {
+  const student = getCurrentStudent();
+  const record = getStudentRecord(student.name);
+
+  if (record.syllabus.length === 0) {
+    return (
+      <div className="portal-card">
+        <p className="portal-empty">No syllabus has been published for your classes yet.</p>
+      </div>
+    );
+  }
+
   return (
     <div>
-      {syllabus.map((s) => (
+      {record.syllabus.map((s) => (
         <div className="portal-card" key={s.subject}>
           <div className="portal-subject-header">
             <h3>{s.subject}</h3>
           </div>
           <p style={{ color: "var(--muted)", margin: "0 0 0.5rem" }}>{s.teacher}</p>
 
-          {s.type === "none" ? (
-            <p className="portal-empty">
-              No syllabus has been uploaded for {s.subject} yet.
-            </p>
+          <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: "0.75rem" }}>
+            Last updated {s.updatedAt}
+          </p>
+          {s.type === "document" ? (
+            <DocumentLink subject={s} />
           ) : (
-            <>
-              <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: "0.75rem" }}>
-                Last updated {s.updatedAt}
-              </p>
-              {s.type === "document" ? (
-                <DocumentLink subject={s} />
-              ) : (
-                <p style={{ margin: 0, lineHeight: 1.7 }}>{s.content}</p>
-              )}
-            </>
+            <p style={{ margin: 0, lineHeight: 1.7 }}>{s.content}</p>
           )}
         </div>
       ))}

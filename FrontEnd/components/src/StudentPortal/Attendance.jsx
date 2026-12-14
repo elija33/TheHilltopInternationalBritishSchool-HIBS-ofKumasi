@@ -1,5 +1,7 @@
 import React from "react";
-import { attendanceDays, student, currentTerm } from "./mockData";
+import { currentTerm } from "../AdminPortal/mockData";
+import { getCurrentStudent } from "./useCurrentStudent";
+import { attendanceDaysForStudent } from "../TeacherPortal/attendanceStore";
 import { computeAttendance } from "./attendanceUtils";
 
 const STATUS_LABEL = {
@@ -8,22 +10,17 @@ const STATUS_LABEL = {
   LATE: "Late",
   EXCUSED: "Excused",
   HALF_DAY: "Half-day",
-  HOLIDAY: "School closed",
-  NOT_RECORDED: "Not recorded",
-  UPCOMING: "Upcoming",
 };
 
 const Attendance = () => {
+  const student = getCurrentStudent();
+  const attendanceDays = attendanceDaysForStudent(student.name);
   const summary = computeAttendance(attendanceDays);
 
   return (
     <div>
       <div className="portal-card">
         <h2>{currentTerm.label} summary</h2>
-        <p className="portal-notice">
-          Calculated from {student.transferDate}, the day you joined {student.currentClass}.
-          Attendance from {student.previousClass} is not included here.
-        </p>
         <div className="portal-grid">
           <div className="portal-stat">
             <p className="label">Attendance rate</p>
@@ -72,30 +69,32 @@ const Attendance = () => {
 
       <div className="portal-card">
         <h2>Daily record</h2>
-        <div className="portal-table-wrap">
-          <table className="portal-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {attendanceDays.map((d) => (
-                <tr key={d.date}>
-                  <td>{d.date}</td>
-                  <td>
-                    <span className={`portal-badge status-${d.status.toLowerCase()}`}>
-                      {STATUS_LABEL[d.status]}
-                    </span>
-                  </td>
-                  <td style={{ whiteSpace: "normal" }}>{d.note || "—"}</td>
+        {attendanceDays.length === 0 ? (
+          <p className="portal-empty">No attendance has been recorded for you yet.</p>
+        ) : (
+          <div className="portal-table-wrap">
+            <table className="portal-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {attendanceDays.map((d) => (
+                  <tr key={d.date}>
+                    <td>{d.date}</td>
+                    <td>
+                      <span className={`portal-badge status-${d.status.toLowerCase()}`}>
+                        {STATUS_LABEL[d.status]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

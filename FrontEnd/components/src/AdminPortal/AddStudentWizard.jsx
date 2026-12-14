@@ -9,7 +9,20 @@ const composeName = (first, middle, last) =>
     .filter(Boolean)
     .join(" ");
 
-const NameFields = ({ idPrefix, legend, first, middle, last, onFirst, onMiddle, onLast }) => (
+const NameFields = ({
+  idPrefix,
+  legend,
+  first,
+  middle,
+  last,
+  onFirst,
+  onMiddle,
+  onLast,
+  phone,
+  onPhone,
+  email,
+  onEmail,
+}) => (
   <>
     <h3 style={{ fontSize: "0.95rem", color: "var(--green-dark)", margin: "1.5rem 0 0.75rem" }}>
       {legend}
@@ -28,6 +41,28 @@ const NameFields = ({ idPrefix, legend, first, middle, last, onFirst, onMiddle, 
         <input id={`${idPrefix}-last`} value={last} onChange={(e) => onLast(e.target.value)} />
       </div>
     </div>
+    <div className="af-row" style={{ "--af-cols": 2 }}>
+      <div className="portal-field">
+        <label htmlFor={`${idPrefix}-phone`}>Phone</label>
+        <input
+          id={`${idPrefix}-phone`}
+          type="tel"
+          value={phone}
+          onChange={(e) => onPhone(e.target.value)}
+          placeholder="024 123 4567"
+        />
+      </div>
+      <div className="portal-field">
+        <label htmlFor={`${idPrefix}-email`}>Email</label>
+        <input
+          id={`${idPrefix}-email`}
+          type="email"
+          value={email}
+          onChange={(e) => onEmail(e.target.value)}
+          placeholder="parent@gmail.com"
+        />
+      </div>
+    </div>
   </>
 );
 
@@ -42,10 +77,14 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
   const [fatherFirstName, setFatherFirstName] = useState("");
   const [fatherMiddleName, setFatherMiddleName] = useState("");
   const [fatherLastName, setFatherLastName] = useState("");
+  const [fatherPhone, setFatherPhone] = useState("");
+  const [fatherEmail, setFatherEmail] = useState("");
 
   const [motherFirstName, setMotherFirstName] = useState("");
   const [motherMiddleName, setMotherMiddleName] = useState("");
   const [motherLastName, setMotherLastName] = useState("");
+  const [motherPhone, setMotherPhone] = useState("");
+  const [motherEmail, setMotherEmail] = useState("");
 
   const [error, setError] = useState("");
   const [step, setStep] = useState("form");
@@ -68,6 +107,14 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
     }
     if (!fatherName && !motherName) {
       setError("Enter at least one parent/guardian's name (father or mother).");
+      return;
+    }
+    if (fatherName && (!fatherPhone.trim() || !fatherEmail.trim())) {
+      setError("Father's phone number and email are required.");
+      return;
+    }
+    if (motherName && (!motherPhone.trim() || !motherEmail.trim())) {
+      setError("Mother's phone number and email are required.");
       return;
     }
     if (students.some((s) => s.name.toLowerCase() === fullName.toLowerCase())) {
@@ -93,7 +140,11 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
       lastName: lastName.trim(),
       class: className,
       fatherName: fatherName || null,
+      fatherPhone: fatherPhone.trim() || null,
+      fatherEmail: fatherEmail.trim() || null,
       motherName: motherName || null,
+      motherPhone: motherPhone.trim() || null,
+      motherEmail: motherEmail.trim() || null,
     });
     setStep("review");
   };
@@ -166,8 +217,24 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
               <p className="v">{record.fatherName || "Not provided"}</p>
             </div>
             <div className="af-review-item">
+              <p className="k">Father&rsquo;s phone</p>
+              <p className="v">{record.fatherPhone || "Not provided"}</p>
+            </div>
+            <div className="af-review-item">
+              <p className="k">Father&rsquo;s email</p>
+              <p className="v">{record.fatherEmail || "Not provided"}</p>
+            </div>
+            <div className="af-review-item">
               <p className="k">Mother&rsquo;s full name</p>
               <p className="v">{record.motherName || "Not provided"}</p>
+            </div>
+            <div className="af-review-item">
+              <p className="k">Mother&rsquo;s phone</p>
+              <p className="v">{record.motherPhone || "Not provided"}</p>
+            </div>
+            <div className="af-review-item">
+              <p className="k">Mother&rsquo;s email</p>
+              <p className="v">{record.motherEmail || "Not provided"}</p>
             </div>
           </div>
 
@@ -259,9 +326,10 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
           </div>
 
           <p style={{ fontSize: "0.8rem", color: "var(--muted)", margin: "1.5rem 0 0" }}>
-            At least one parent/guardian&rsquo;s name is required below (father or mother — both
-            if you have them). This is for the school&rsquo;s records only and doesn&rsquo;t
-            create a Parent Portal login; that&rsquo;s done separately from the Parents page.
+            At least one parent/guardian is required below (father or mother — both if you have
+            them). Whichever one you fill in, their name, phone number, and email are all
+            required. This is for the school&rsquo;s records only and doesn&rsquo;t create a
+            Parent Portal login; that&rsquo;s done separately from the Parents page.
           </p>
 
           <NameFields
@@ -273,6 +341,10 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
             onFirst={setFatherFirstName}
             onMiddle={setFatherMiddleName}
             onLast={setFatherLastName}
+            phone={fatherPhone}
+            onPhone={setFatherPhone}
+            email={fatherEmail}
+            onEmail={setFatherEmail}
           />
 
           <NameFields
@@ -284,6 +356,10 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
             onFirst={setMotherFirstName}
             onMiddle={setMotherMiddleName}
             onLast={setMotherLastName}
+            phone={motherPhone}
+            onPhone={setMotherPhone}
+            email={motherEmail}
+            onEmail={setMotherEmail}
           />
 
           {error && <p className="portal-notice">{error}</p>}

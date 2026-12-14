@@ -1,6 +1,7 @@
 // Mock data for the Teacher Management module (spec v0.2). Roles are derived
 // from assignments, not a stored field — classTeacherOf and subjectAssignments
 // are the source of truth, same as section 2 of the spec describes.
+import { students } from "./mockData";
 
 export const CLASS_LIST = ["JHS 1A", "JHS 2A", "JHS 2B", "Primary 5"];
 export const SUBJECT_LIST = [
@@ -199,34 +200,11 @@ export const teacherAuditLog = [
   { id: "al11", teacherId: "t7", action: "Status changed from ACTIVE to INACTIVE", actor: "School Office", timestamp: "2019-07-31" },
 ];
 
-// Shared rosters so any teacher's assigned class resolves to real students,
-// regardless of whether they're that class's subject or class teacher.
-export const CLASS_ROSTERS = {
-  "JHS 1A": ["Abena Owusu", "Kwame Adu", "Abigail Boateng", "Yaw Nkrumah"],
-  "JHS 2A": [
-    "Akosua Frimpong",
-    "Nana Yaw Sarpong",
-    "Adjoa Antwi",
-    "Kwesi Bonsu",
-    "Maame Serwaa",
-    "Kofi Owusu",
-  ],
-  "JHS 2B": [
-    "Ama Serwaa Owusu",
-    "Kwabena Asante",
-    "Efua Mensah",
-    "Yaw Darko",
-    "Abena Boateng",
-    "Kojo Appiah",
-  ],
-  "Primary 5": [
-    "Kwame Mensah Owusu",
-    "Esi Owusu-Ansah",
-    "Kwadwo Mensah",
-    "Afia Boateng",
-    "Yaw Sarfo",
-  ],
-};
+// Recomputed on every call (not a cached module-level object) so a student
+// created via the Admin Portal's New Student wizard is immediately
+// gradable/markable by the teacher assigned to their class.
+export const rosterForClass = (className) =>
+  students.filter((s) => s.class === className && s.status === "active").map((s) => s.name);
 
 export const fullName = (t) => `${t.title} ${t.firstName} ${t.lastName}`;
 

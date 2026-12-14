@@ -1,28 +1,27 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  student,
-  currentTerm,
-  announcements,
-  subjects,
-  attendanceDays,
-  syllabus,
-} from "./mockData";
+import { currentTerm, announcements } from "../AdminPortal/mockData";
+import { getCurrentStudent } from "./useCurrentStudent";
+import { getStudentRecord } from "./studentRecords";
+import { attendanceDaysForStudent } from "../TeacherPortal/attendanceStore";
 import { computeAttendance } from "./attendanceUtils";
 import { computeTermMark } from "./gradeUtils";
 
 const Home = () => {
+  const student = getCurrentStudent();
+  const record = getStudentRecord(student.name);
+
   // Only show announcements meant for students at their own school/class —
   // parent/fee-only announcements are never surfaced here.
   const visibleAnnouncements = announcements.filter(
     (a) =>
       a.audience === "school" ||
-      (a.audience === "class" && a.class === student.currentClass),
+      (a.audience === "class" && a.class === student.class),
   );
 
-  const attendance = computeAttendance(attendanceDays);
-  const publishedSubjects = subjects.filter((s) => s.published);
-  const unpublishedSubjects = subjects.filter((s) => !s.published);
+  const attendance = computeAttendance(attendanceDaysForStudent(student.name));
+  const publishedSubjects = record.subjects.filter((s) => s.published);
+  const unpublishedSubjects = record.subjects.filter((s) => !s.published);
 
   return (
     <div>
@@ -30,7 +29,7 @@ const Home = () => {
         <div className="portal-stat">
           <p className="label">Class</p>
           <p className="value" style={{ fontSize: "1.2rem" }}>
-            {student.currentClass}
+            {student.class}
           </p>
         </div>
         <div className="portal-stat">
@@ -102,18 +101,17 @@ const Home = () => {
 
       <div className="portal-card">
         <h2>Syllabus</h2>
-        <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-          {syllabus.map((s) => (
-            <li key={s.subject} style={{ marginBottom: "0.4rem" }}>
-              {s.subject}{" "}
-              {s.type === "none" ? (
-                <span className="portal-empty">— no syllabus uploaded yet</span>
-              ) : (
-                <Link to="/portal/student/syllabus">— view syllabus</Link>
-              )}
-            </li>
-          ))}
-        </ul>
+        {record.syllabus.length === 0 ? (
+          <p className="portal-empty">No syllabus has been published for your classes yet.</p>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+            {record.syllabus.map((s) => (
+              <li key={s.subject} style={{ marginBottom: "0.4rem" }}>
+                {s.subject} <Link to="/portal/student/syllabus">— view syllabus</Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

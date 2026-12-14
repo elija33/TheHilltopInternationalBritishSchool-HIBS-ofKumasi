@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { tuitionRecords, subscribeToTuitionRecords } from "./tuitionStore";
+import { students } from "../AdminPortal/mockData";
 
 const formatMoney = (n) => `₵${Number(n).toLocaleString()}`;
 
@@ -12,6 +13,9 @@ const Home = () => {
 
   const totalBilled = tuitionRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
   const studentsBilled = new Set(tuitionRecords.map((r) => r.studentName)).size;
+
+  const studentIdFor = (studentName) =>
+    students.find((s) => s.name === studentName)?.id || "—";
 
   return (
     <div>
@@ -46,6 +50,7 @@ const Home = () => {
             <table className="portal-table">
               <thead>
                 <tr>
+                  <th>Student ID</th>
                   <th>Student</th>
                   <th>Class</th>
                   <th>Term</th>
@@ -57,6 +62,7 @@ const Home = () => {
               <tbody>
                 {tuitionRecords.slice(0, 8).map((r) => (
                   <tr key={r.id}>
+                    <td style={{ fontFamily: "monospace" }}>{studentIdFor(r.studentName)}</td>
                     <td>{r.studentName}</td>
                     <td>{r.studentClass}</td>
                     <td>{r.term}</td>

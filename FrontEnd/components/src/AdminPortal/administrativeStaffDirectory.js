@@ -12,83 +12,17 @@
 const STAFF_KEY = "hibs_admin_staff_directory";
 const SUBMISSIONS_KEY = "hibs_admin_staff_submissions";
 
-// contactTopics: optional "Title | one-line description" pairs, one per
-// line — each becomes a row in the public page's "Who to contact" directory,
-// linking back to this person. A member can have none, one, or several.
-const SEED_STAFF = [
-  {
-    id: "staff-1",
-    name: "Mr. Patrick Kwesi Essiam",
-    positionConfirmed: true,
-    position: "Head of School",
-    alsoTeaches: "",
-    qualifications:
-      "B.A. (Hons.) Education, University of Ghana, Legon / King's College London\nPostgraduate Certificate in Education (Educational Management & Administration), Institute of Education, University of London",
-    contactTopics: "General school matters | Academic leadership and school life",
-    email: "p.essiam@hibs.edu.gh",
-    phone: "+233 24 000 1111",
-    photoDataUrl: null,
-  },
-  {
-    id: "staff-2",
-    name: "Mr. Samuel Nyamekye",
-    positionConfirmed: true,
-    position: "Assistant Head of School",
-    alsoTeaches: "IGCSE Biology",
-    qualifications:
-      "M.Phil. Human Physiology, Kwame Nkrumah University of Science and Technology\nPhD candidate",
-    contactTopics: "Day-to-day academic issues | Classes, timetables and student welfare",
-    email: "s.nyamekye@hibs.edu.gh",
-    phone: "",
-    photoDataUrl: null,
-  },
-  {
-    id: "staff-3",
-    name: "Mr. Nicholas Sakyi",
-    positionConfirmed: true,
-    position: "CAIE Exams Officer, Coordinator, Counsellor",
-    alsoTeaches: "Chemistry",
-    qualifications: "B.Sc. Chemistry Education, University of Winneba",
-    contactTopics:
-      "Cambridge exams (IGCSE & A Level) | Registration, timetables and results\nCounselling & university guidance | Subject choices and applications",
-    email: "n.sakyi@hibs.edu.gh",
-    phone: "",
-    photoDataUrl: null,
-  },
-  {
-    id: "staff-4",
-    name: "Ms. Abigail Nyarko",
-    positionConfirmed: true,
-    position: "Administrator",
-    alsoTeaches: "",
-    qualifications: "",
-    contactTopics: "Admissions, records & general enquiries | Applications, documents and school administration",
-    email: "",
-    phone: "",
-    photoDataUrl: null,
-  },
-  {
-    id: "staff-5",
-    name: "Ms. Mavis Mawusi Agbakli",
-    positionConfirmed: false,
-    position: "",
-    alsoTeaches: "",
-    qualifications: "",
-    contactTopics: "",
-    email: "",
-    phone: "",
-    photoDataUrl: null,
-  },
-];
-
+// No seed data — every member comes from the Admin/Sub Admin dashboard
+// (createStaffDirectly or an approved Sub Admin proposal), not a hardcoded
+// demo roster.
 const loadStaff = () => {
   try {
     const raw = localStorage.getItem(STAFF_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
-    // fall through to seed
+    // Private browsing / storage disabled — fall through to an empty list.
   }
-  return SEED_STAFF;
+  return [];
 };
 
 const loadSubmissions = () => {
@@ -110,6 +44,20 @@ export const administrativeStaffSubmissions = loadSubmissions();
 const persistStaff = () => localStorage.setItem(STAFF_KEY, JSON.stringify(administrativeStaff));
 const persistSubmissions = () =>
   localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(administrativeStaffSubmissions));
+
+// One-time cleanup: a browser that already had an edit/create/delete persist
+// the old demo roster (back when it was still the `loadStaff` fallback) may
+// still be carrying those entries. They always used the fixed ids "staff-1"
+// through "staff-5" — a real entry's id is `staff-${Date.now()}`, a 13-digit
+// number, which can never collide with those — so that's what distinguishes
+// them.
+const SEED_STAFF_IDS = new Set(["staff-1", "staff-2", "staff-3", "staff-4", "staff-5"]);
+if (administrativeStaff.some((m) => SEED_STAFF_IDS.has(m.id))) {
+  const kept = administrativeStaff.filter((m) => !SEED_STAFF_IDS.has(m.id));
+  administrativeStaff.length = 0;
+  administrativeStaff.push(...kept);
+  persistStaff();
+}
 
 const today = () => new Date().toISOString().split("T")[0];
 

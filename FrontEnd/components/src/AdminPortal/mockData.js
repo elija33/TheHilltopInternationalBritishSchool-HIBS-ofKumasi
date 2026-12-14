@@ -49,27 +49,12 @@ export const currentTerm = {
   publishedAt: null, // whole-term publish is not used — see subjectPublishing
 };
 
-const SEED_STUDENTS = [
-  { name: "Ama Serwaa Owusu", class: "JHS 2B", status: "active" },
-  { name: "Kwabena Asante", class: "JHS 2B", status: "active" },
-  { name: "Efua Mensah", class: "JHS 2B", status: "active" },
-  { name: "Yaw Darko", class: "JHS 2B", status: "active" },
-  { name: "Abena Boateng", class: "JHS 2B", status: "active" },
-  { name: "Kojo Appiah", class: "JHS 2B", status: "active" },
-  { name: "Akosua Frimpong", class: "JHS 2A", status: "active" },
-  { name: "Nana Yaw Sarpong", class: "JHS 2A", status: "active" },
-  { name: "Adjoa Antwi", class: "JHS 2A", status: "active" },
-  { name: "Kwesi Bonsu", class: "JHS 2A", status: "active" },
-  { name: "Maame Serwaa", class: "JHS 2A", status: "active" },
-  { name: "Kofi Owusu", class: "JHS 2A", status: "active" },
-  { name: "Kwame Mensah Owusu", class: "Primary 5", status: "active" },
-  { name: "Abena Owusu", class: "JHS 1A", status: "past" },
-];
-
 // localStorage-backed (same reason as every other store here) so a student
 // created on one tab/page — e.g. the Admin Portal's New Student wizard —
 // is still there after a reload and shows up on other tabs (Accountant
 // Students, dashboards, class rosters, etc.) once they pick up the change.
+// No seed data: the student list starts empty — every student comes from
+// the New Student wizard, not a hardcoded demo roster.
 const STUDENTS_STORAGE_KEY = "hibs_students";
 
 const loadStudents = () => {
@@ -77,9 +62,9 @@ const loadStudents = () => {
     const raw = localStorage.getItem(STUDENTS_STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
-    // Private browsing / storage disabled — fall through to the seed list.
+    // Private browsing / storage disabled — fall through to an empty list.
   }
-  return SEED_STUDENTS;
+  return [];
 };
 
 export const students = loadStudents();
@@ -92,8 +77,23 @@ const persistStudents = () => {
   }
 };
 
+// One-time cleanup: a browser that already had students saved from before
+// the seed list was removed may still be carrying those old demo entries.
+// Every real student (created through the New Student wizard) always has
+// a generated Student ID — the old seed entries never did — so that's
+// what distinguishes them.
+if (students.some((s) => !s.id)) {
+  const kept = students.filter((s) => s.id);
+  students.length = 0;
+  students.push(...kept);
+  persistStudents();
+}
+
 export const addStudent = (student) => {
-  students.push(student);
+  students.push({
+    enrolledAt: new Date().toISOString().split("T")[0],
+    ...student,
+  });
   persistStudents();
 };
 
@@ -143,15 +143,48 @@ export const teachers = [
   { name: "Mme. Akosua Darko", subject: "French", email: "a.darko@hibs.edu.gh" },
 ];
 
-// Linked to the same family already used across the Parent Portal demo.
-export const parents = [
-  {
-    name: "Grace Owusu",
-    email: "grace.owusu@gmail.com",
-    phone: "+233 24 555 0142",
-    children: ["Ama Serwaa Owusu", "Kwame Mensah Owusu", "Abena Owusu"],
-  },
-];
+// localStorage-backed (same reason as students above) so a parent added
+// here is still there after a reload and shows up on other tabs. No seed
+// data — every parent comes from the form on this page, linked to real
+// students created through the New Student wizard.
+const PARENTS_STORAGE_KEY = "hibs_parents";
+
+const loadParents = () => {
+  try {
+    const raw = localStorage.getItem(PARENTS_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Private browsing / storage disabled — fall through to an empty list.
+  }
+  return [];
+};
+
+export const parents = loadParents();
+
+const persistParents = () => {
+  try {
+    localStorage.setItem(PARENTS_STORAGE_KEY, JSON.stringify(parents));
+  } catch {
+    // Falls back to in-memory-only for this tab.
+  }
+};
+
+export const addParent = (parent) => {
+  parents.push(parent);
+  persistParents();
+};
+
+export const subscribeToParents = (callback) => {
+  const handler = (e) => {
+    if (e.key !== PARENTS_STORAGE_KEY) return;
+    const next = loadParents();
+    parents.length = 0;
+    parents.push(...next);
+    callback();
+  };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+};
 
 // Sub-admins can only create/view Students and Parents — see
 // SubAdminPortal/. Access is controlled here: only ACTIVE sub-admins can log

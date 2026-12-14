@@ -3,10 +3,17 @@
 // queue-until-approved shape as approvals.js and pendingCorrections. A mark
 // is not real, and is not shown to anyone, until someone with authority over
 // that class has signed off on it.
-import { subjects as studentSubjects, student as demoStudent } from "../StudentPortal/mockData";
+//
+// localStorage-backed (same reason as every other store here) so a
+// submission survives a reload between a teacher submitting it and a
+// headmaster approving it.
+import { students } from "./mockData";
 import { children as parentChildren } from "../ParentPortal/mockData";
+import { mergeAssessmentsIntoRecord } from "../StudentPortal/studentRecords";
 
-export const gradeSubmissions = [
+const STORAGE_KEY = "hibs_grade_submissions";
+
+const SEED_SUBMISSIONS = [
   {
     id: "gsub-1",
     class: "JHS 2B",
@@ -50,40 +57,64 @@ export const gradeSubmissions = [
   },
 ];
 
-export const nextSubmissionId = () => `gsub-${Date.now()}`;
+const load = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Private browsing / storage disabled — fall through to the seed list.
+  }
+  return SEED_SUBMISSIONS;
+};
 
-const mergeAssessmentsIntoSubjectList = (subjectList, subjectName, teacherName, assessments) => {
-  const existing = subjectList.find((s) => s.name === subjectName);
-  if (existing) {
-    existing.published = true;
-    assessments.forEach((a) => {
-      const idx = existing.assessments.findIndex((ea) => ea.name === a.name);
-      if (idx !== -1) existing.assessments[idx] = { ...a };
-      else existing.assessments.push({ ...a });
-    });
-  } else {
-    subjectList.push({
-      id: subjectName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      name: subjectName,
-      teacher: teacherName,
-      published: true,
-      assessments: assessments.map((a) => ({ ...a })),
-    });
+export const gradeSubmissions = load();
+
+const persist = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(gradeSubmissions));
+  } catch {
+    // Falls back to in-memory-only for this tab.
   }
 };
 
-// Copies one student's newly-approved marks into their own Student/Parent
-// portal view only, matched by name (the only identifier the demo student
-// and the parent's children share) — a classmate whose name doesn't match
-// is never touched, and a child no longer enrolled (status !== "active")
-// never has marks added to a record that's already closed out.
+export const nextSubmissionId = () => `gsub-${Date.now()}`;
+
+export const addGradeSubmission = (submission) => {
+  gradeSubmissions.push(submission);
+  persist();
+};
+
+// Copies one student's newly-approved marks into every real, active
+// student whose name matches (not just one hardcoded demo student) and
+// into a parent's matching child, if any — a classmate whose name doesn't
+// match is never touched, and a past/inactive student never has marks
+// added to a record that's already closed out.
 const publishEntryToPortals = (studentName, subjectName, teacherName, assessments) => {
-  if (studentName === demoStudent.name) {
-    mergeAssessmentsIntoSubjectList(studentSubjects, subjectName, teacherName, assessments);
+  const isRealActiveStudent = students.some(
+    (s) => s.name === studentName && s.status === "active",
+  );
+  if (isRealActiveStudent) {
+    mergeAssessmentsIntoRecord(studentName, subjectName, teacherName, assessments);
   }
   const child = parentChildren.find((c) => c.name === studentName && c.status === "active");
   if (child) {
-    mergeAssessmentsIntoSubjectList(child.subjects, subjectName, teacherName, assessments);
+    const existing = child.subjects.find((s) => s.name === subjectName);
+    if (existing) {
+      existing.published = true;
+      assessments.forEach((a) => {
+        const idx = existing.assessments.findIndex((ea) => ea.name === a.name);
+        if (idx !== -1) existing.assessments[idx] = { ...a };
+        else existing.assessments.push({ ...a });
+      });
+    } else {
+      child.subjects.push({
+        id: subjectName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        name: subjectName,
+        teacher: teacherName,
+        published: true,
+        assessments: assessments.map((a) => ({ ...a })),
+      });
+    }
   }
 };
 
@@ -94,6 +125,7 @@ export const approveSubmission = (submission, approverName) => {
   submission.entries.forEach((entry) => {
     publishEntryToPortals(entry.studentName, submission.subject, submission.teacherName, entry.assessments);
   });
+  persist();
 };
 
 export const rejectSubmission = (submission, approverName, note) => {
@@ -101,4 +133,5 @@ export const rejectSubmission = (submission, approverName, note) => {
   submission.decidedBy = approverName;
   submission.decidedAt = new Date().toISOString().split("T")[0];
   submission.rejectionNote = note || null;
+  persist();
 };

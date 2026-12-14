@@ -258,6 +258,12 @@
   background: var(--gray-bg);
 }
 
+.hp-dropdown li a.active {
+  color: var(--green-dark);
+  font-weight: 600;
+  background: var(--gray-bg);
+}
+
 .hp-apply-btn {
   background: #d49b00;
   color: #2b1600;

@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { fullName } from "../AdminPortal/teacherData";
-import { syllabusSubmissions, nextSyllabusSubmissionId } from "../AdminPortal/syllabusSubmissions";
+import {
+  syllabusSubmissions,
+  nextSyllabusSubmissionId,
+  addSyllabusSubmission,
+} from "../AdminPortal/syllabusSubmissions";
 import { prepareSyllabusPdf } from "./syllabusFile";
 
 const STATUS_LABEL = {
@@ -57,7 +61,7 @@ const SyllabusCard = ({ subject, className, teacher }) => {
     }
 
     setError("");
-    syllabusSubmissions.push({
+    addSyllabusSubmission({
       id: nextSyllabusSubmissionId(),
       class: className,
       subject,

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { CLASS_ROSTERS, fullName } from "../AdminPortal/teacherData";
+import { rosterForClass, fullName } from "../AdminPortal/teacherData";
 import { currentTerm } from "../AdminPortal/mockData";
-import { gradeSubmissions, nextSubmissionId } from "../AdminPortal/gradeSubmissions";
+import { gradeSubmissions, nextSubmissionId, addGradeSubmission } from "../AdminPortal/gradeSubmissions";
 
 // Generic assessment template — this demo has no per-subject assessment
 // calendar, so every subject+class pair gets the same placeholder to grade.
@@ -43,7 +43,7 @@ const Grades = () => {
   }
 
   const current = pairs.find((p) => pairKey(p.subject, p.class) === selected) || pairs[0];
-  const roster = CLASS_ROSTERS[current.class] || [];
+  const roster = rosterForClass(current.class) || [];
   const entries = entriesByPair[selected] || defaultEntries(roster);
 
   // Most recent submission for this exact subject+class+term — a rejected
@@ -81,7 +81,7 @@ const Grades = () => {
       }
     }
 
-    gradeSubmissions.push({
+    addGradeSubmission({
       id: nextSubmissionId(),
       class: current.class,
       subject: current.subject,

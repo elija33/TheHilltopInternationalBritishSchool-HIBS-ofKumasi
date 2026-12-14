@@ -4,10 +4,17 @@
 // visible to anyone until someone with authority over that class has signed
 // off on it, and once submitted a teacher can't silently change it — only
 // resubmit after a rejection.
-import { syllabus as studentSyllabus, student as demoStudent } from "../StudentPortal/mockData";
+//
+// localStorage-backed (same reason as every other store here) so a
+// submission survives a reload between a teacher submitting it and a
+// headmaster approving it.
+import { students } from "./mockData";
 import { children as parentChildren } from "../ParentPortal/mockData";
+import { mergeSyllabusIntoRecord } from "../StudentPortal/studentRecords";
 
-export const syllabusSubmissions = [
+const STORAGE_KEY = "hibs_syllabus_submissions";
+
+const SEED_SUBMISSIONS = [
   {
     id: "ssub-1",
     class: "JHS 2B",
@@ -38,13 +45,38 @@ export const syllabusSubmissions = [
   },
 ];
 
+const load = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Private browsing / storage disabled — fall through to the seed list.
+  }
+  return SEED_SUBMISSIONS;
+};
+
+export const syllabusSubmissions = load();
+
+const persist = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(syllabusSubmissions));
+  } catch {
+    // Falls back to in-memory-only for this tab.
+  }
+};
+
 export const nextSyllabusSubmissionId = () => `ssub-${Date.now()}`;
+
+export const addSyllabusSubmission = (submission) => {
+  syllabusSubmissions.push(submission);
+  persist();
+};
 
 // A submission is either written content (contentType "text") or an
 // uploaded file, already converted to PDF client-side before it ever
 // reached this queue (contentType "document", carrying documentDataUrl +
 // documentName) — see TeacherPortal/syllabusFile.js. A submission with no
-// contentType at all (the seeded demo ones below) is treated as "text",
+// contentType at all (the seeded demo ones above) is treated as "text",
 // the only kind that used to exist.
 const mergeIntoSyllabusList = (list, submission) => {
   const isDocument = submission.contentType === "document";
@@ -66,14 +98,15 @@ const mergeIntoSyllabusList = (list, submission) => {
   }
 };
 
-// Publishes to the one demo student only if the submission's class matches
-// their current class, and to a parent's child only if that child is the
-// one actually in that class and still active — a past student's closed
-// record is never touched, and no other classmate's view is ever reached.
+// Publishes to every real, active student in the matching class (not just
+// one hardcoded demo student) and to a parent's matching, still-active
+// child — a past student's closed record is never touched, and no other
+// classmate's view is ever reached.
 const publishSyllabusToPortals = (submission) => {
-  if (submission.class === demoStudent.currentClass) {
-    mergeIntoSyllabusList(studentSyllabus, submission);
-  }
+  students
+    .filter((s) => s.status === "active" && s.class === submission.class)
+    .forEach((s) => mergeSyllabusIntoRecord(s.name, submission));
+
   parentChildren
     .filter((c) => c.status === "active" && c.class === submission.class)
     .forEach((c) => {
@@ -87,6 +120,7 @@ export const approveSyllabusSubmission = (submission, approverName) => {
   submission.decidedBy = approverName;
   submission.decidedAt = new Date().toISOString().split("T")[0];
   publishSyllabusToPortals(submission);
+  persist();
 };
 
 export const rejectSyllabusSubmission = (submission, approverName, note) => {
@@ -94,4 +128,5 @@ export const rejectSyllabusSubmission = (submission, approverName, note) => {
   submission.decidedBy = approverName;
   submission.decidedAt = new Date().toISOString().split("T")[0];
   submission.rejectionNote = note || null;
+  persist();
 };
