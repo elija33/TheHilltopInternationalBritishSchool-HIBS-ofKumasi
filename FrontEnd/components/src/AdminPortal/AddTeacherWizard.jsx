@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
-  teacherRecords,
-  teacherAuditLog,
   CLASS_LIST,
   SUBJECT_LIST,
   assignmentAvailability,
   nextStaffId,
   generateTempPassword,
+  addTeacher,
+  addTeacherAuditLogEntry,
 } from "./teacherData";
 import { pendingAccountRequests } from "./approvals";
 
@@ -129,8 +129,8 @@ const AddTeacherWizard = ({ basePath = "/portal/admin", requiresApproval = false
       documents: [],
     };
 
-    teacherRecords.push(newTeacher);
-    teacherAuditLog.push({
+    addTeacher(newTeacher);
+    addTeacherAuditLogEntry({
       id: `al-${Date.now()}`,
       teacherId: newTeacher.id,
       action: "Account created",

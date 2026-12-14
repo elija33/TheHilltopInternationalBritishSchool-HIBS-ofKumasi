@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import "../StudentPortal/StudentPortal.css";
 import { currentTerm } from "./mockData";
 import { getCurrentTeacher } from "./useCurrentTeacher";
-import { fullName, roleBadges } from "../AdminPortal/teacherData";
+import { fullName, roleBadges, subscribeToTeachers } from "../AdminPortal/teacherData";
 import { useIdleSession } from "../sessionTimeout/useIdleSession";
 import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
 
@@ -17,6 +17,15 @@ const BASE_TABS = [
 
 const TeacherPortalLayout = () => {
   const navigate = useNavigate();
+  const [, forceRender] = useState(0);
+
+  // An Admin editing this teacher's assignments in another tab mutates the
+  // same localStorage-backed teacherRecords, but this tab's copy of that
+  // array only updates on the "storage" event — without this, an
+  // already-open Teacher Portal tab would keep showing stale assignments
+  // until manually reloaded.
+  useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
+
   const teacher = getCurrentTeacher();
   const badges = roleBadges(teacher);
 

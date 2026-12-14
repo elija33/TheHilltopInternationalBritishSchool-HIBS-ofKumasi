@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { parents, addStudent } from "../AdminPortal/mockData";
+import { addStudent, addParent } from "../AdminPortal/mockData";
 import { pendingAccountRequests } from "../AdminPortal/approvals";
 import {
-  teacherRecords,
-  teacherAuditLog,
   assignmentAvailability,
   nextStaffId,
   generateTempPassword,
+  addTeacher,
+  addTeacherAuditLogEntry,
 } from "../AdminPortal/teacherData";
 
 const TYPE_LABEL = { TEACHER: "Teacher", STUDENT: "Student", PARENT: "Parent" };
@@ -59,8 +59,8 @@ const Approvals = () => {
         qualifications: [],
         documents: [],
       };
-      teacherRecords.push(newTeacher);
-      teacherAuditLog.push({
+      addTeacher(newTeacher);
+      addTeacherAuditLogEntry({
         id: `al-${Date.now()}`,
         teacherId: newTeacher.id,
         action: `Account created (requested by ${req.requestedBy})`,
@@ -71,7 +71,7 @@ const Approvals = () => {
     } else if (req.type === "STUDENT") {
       addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
     } else if (req.type === "PARENT") {
-      parents.push({ ...req.proposedData });
+      addParent({ ...req.proposedData });
     }
     finish(req, "APPROVED");
   };

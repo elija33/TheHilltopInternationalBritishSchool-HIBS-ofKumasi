@@ -12,193 +12,83 @@ export const SUBJECT_LIST = [
   "French",
 ];
 
-export const teacherRecords = [
-  {
-    id: "t1",
-    staffId: "HIBS-T-0001",
-    title: "Mr.",
-    firstName: "Kwabena",
-    lastName: "Owusu",
-    email: "k.owusu@hibs.edu.gh",
-    phone: "+233 24 111 2222",
-    address: "Daban, Kumasi",
-    emergencyContact: "Mrs. Owusu — +233 24 111 2223",
-    photoUrl: null,
-    employmentType: "FULL_TIME",
-    status: "ACTIVE",
-    startDate: "2019-09-01",
-    endDate: null,
-    gesRegistrationNo: "GES-10231",
-    classTeacherOf: null,
-    subjectAssignments: [{ subject: "Mathematics", classes: ["JHS 2A", "JHS 2B"] }],
-    qualifications: [
-      { title: "B.Ed Mathematics", institution: "University of Cape Coast", year: 2015 },
-    ],
-    documents: [
-      { type: "CV", fileName: "kwabena_owusu_cv.pdf", uploadedAt: "2019-08-20", verified: true },
-      {
-        type: "CERTIFICATE",
-        fileName: "ges_certificate.pdf",
-        uploadedAt: "2019-08-20",
-        verified: true,
-      },
-    ],
-  },
-  {
-    id: "t2",
-    staffId: "HIBS-T-0002",
-    title: "Mrs.",
-    firstName: "Adjoa",
-    lastName: "Mensah",
-    email: "a.mensah@hibs.edu.gh",
-    phone: "+233 24 222 3333",
-    address: "Asokwa, Kumasi",
-    emergencyContact: "Mr. Mensah — +233 24 222 3334",
-    photoUrl: null,
-    employmentType: "FULL_TIME",
-    status: "ACTIVE",
-    startDate: "2017-09-01",
-    endDate: null,
-    gesRegistrationNo: "GES-09876",
-    classTeacherOf: "JHS 2A",
-    subjectAssignments: [
-      { subject: "English Language", classes: ["JHS 2B", "Primary 5"] },
-    ],
-    qualifications: [{ title: "B.A. English", institution: "University of Ghana", year: 2012 }],
-    documents: [
-      { type: "CV", fileName: "adjoa_mensah_cv.pdf", uploadedAt: "2017-08-15", verified: true },
-    ],
-  },
-  {
-    id: "t3",
-    staffId: "HIBS-T-0003",
-    title: "Mr.",
-    firstName: "Yaw",
-    lastName: "Boateng",
-    email: "y.boateng@hibs.edu.gh",
-    phone: "+233 24 333 4444",
-    address: "Ahodwo, Kumasi",
-    emergencyContact: "Mrs. Boateng — +233 24 333 4445",
-    photoUrl: null,
-    employmentType: "FULL_TIME",
-    status: "ACTIVE",
-    startDate: "2018-01-15",
-    endDate: null,
-    gesRegistrationNo: "GES-11023",
-    classTeacherOf: "JHS 2B",
-    subjectAssignments: [
-      { subject: "Integrated Science", classes: ["JHS 2B", "Primary 5"] },
-    ],
-    qualifications: [
-      { title: "B.Sc. Biology", institution: "KNUST", year: 2014 },
-      { title: "PGDE", institution: "University of Education, Winneba", year: 2016 },
-    ],
-    documents: [
-      { type: "CV", fileName: "yaw_boateng_cv.pdf", uploadedAt: "2018-01-05", verified: true },
-      { type: "ID", fileName: "yaw_boateng_id.pdf", uploadedAt: "2018-01-05", verified: true },
-    ],
-  },
-  {
-    id: "t4",
-    staffId: "HIBS-T-0004",
-    title: "Ms.",
-    firstName: "Efua",
-    lastName: "Asante",
-    email: "e.asante@hibs.edu.gh",
-    phone: "+233 24 444 5555",
-    address: "Nhyiaeso, Kumasi",
-    emergencyContact: "Mr. Asante — +233 24 444 5556",
-    photoUrl: null,
-    employmentType: "FULL_TIME",
-    status: "ACTIVE",
-    startDate: "2020-09-01",
-    endDate: null,
-    gesRegistrationNo: "GES-12456",
-    classTeacherOf: null,
-    subjectAssignments: [{ subject: "Social Studies", classes: ["JHS 2A", "JHS 2B"] }],
-    qualifications: [{ title: "B.A. Social Studies", institution: "University of Cape Coast", year: 2018 }],
-    documents: [
-      { type: "CV", fileName: "efua_asante_cv.pdf", uploadedAt: "2020-08-20", verified: true },
-    ],
-  },
-  {
-    id: "t5",
-    staffId: "HIBS-T-0005",
-    title: "Mme.",
-    firstName: "Akosua",
-    lastName: "Darko",
-    email: "a.darko@hibs.edu.gh",
-    phone: "+233 24 555 6666",
-    address: "Bantama, Kumasi",
-    emergencyContact: "Mr. Darko — +233 24 555 6667",
-    photoUrl: null,
-    employmentType: "PART_TIME",
-    status: "ACTIVE",
-    startDate: "2022-01-10",
-    endDate: null,
-    gesRegistrationNo: null,
-    classTeacherOf: null,
-    subjectAssignments: [{ subject: "French", classes: ["JHS 2B"] }],
-    qualifications: [{ title: "Licence de Français", institution: "Université de Lomé", year: 2019 }],
-    documents: [],
-  },
-  {
-    id: "t6",
-    staffId: "HIBS-T-0006",
-    title: "Madam",
-    firstName: "Comfort",
-    lastName: "Appiah",
-    email: "c.appiah@hibs.edu.gh",
-    phone: "+233 24 666 7777",
-    address: "Suame, Kumasi",
-    emergencyContact: "Mr. Appiah — +233 24 666 7778",
-    photoUrl: null,
-    employmentType: "PART_TIME",
-    status: "ON_LEAVE",
-    startDate: "2021-01-10",
-    endDate: null,
-    gesRegistrationNo: "GES-13789",
-    classTeacherOf: "Primary 5",
-    subjectAssignments: [],
-    qualifications: [{ title: "Diploma in Basic Education", institution: "Akrokerri College of Education", year: 2010 }],
-    documents: [],
-  },
-  {
-    id: "t7",
-    staffId: "HIBS-T-0007",
-    title: "Mr.",
-    firstName: "Daniel",
-    lastName: "Osei",
-    email: "d.osei@hibs.edu.gh",
-    phone: "+233 24 777 8888",
-    address: "Tafo, Kumasi",
-    emergencyContact: "—",
-    photoUrl: null,
-    employmentType: "FULL_TIME",
-    status: "INACTIVE",
-    startDate: "2015-09-01",
-    endDate: "2019-07-31",
-    gesRegistrationNo: "GES-08123",
-    classTeacherOf: null,
-    subjectAssignments: [],
-    qualifications: [{ title: "B.Ed Mathematics", institution: "University of Education, Winneba", year: 2013 }],
-    documents: [],
-  },
-];
+// localStorage-backed (same reason as students/parents/administrativeStaff)
+// so a teacher created via the Add Teacher wizard — or approved from a Sub
+// Admin request — survives a reload and shows up on other tabs. No seed
+// data: the teacher list starts empty — every teacher comes from the
+// dashboard, not a hardcoded demo staff list.
+const TEACHERS_KEY = "hibs_teacher_records";
+const AUDIT_LOG_KEY = "hibs_teacher_audit_log";
 
-export const teacherAuditLog = [
-  { id: "al1", teacherId: "t1", action: "Account created", actor: "School Office", timestamp: "2019-09-01" },
-  { id: "al2", teacherId: "t2", action: "Account created", actor: "School Office", timestamp: "2017-09-01" },
-  { id: "al3", teacherId: "t2", action: "Assigned as class teacher of JHS 2A", actor: "School Office", timestamp: "2017-09-01" },
-  { id: "al4", teacherId: "t3", action: "Account created", actor: "School Office", timestamp: "2018-01-15" },
-  { id: "al5", teacherId: "t3", action: "Assigned as class teacher of JHS 2B", actor: "School Office", timestamp: "2018-01-15" },
-  { id: "al6", teacherId: "t4", action: "Account created", actor: "School Office", timestamp: "2020-09-01" },
-  { id: "al7", teacherId: "t5", action: "Account created", actor: "School Office", timestamp: "2022-01-10" },
-  { id: "al8", teacherId: "t6", action: "Account created", actor: "School Office", timestamp: "2021-01-10" },
-  { id: "al9", teacherId: "t6", action: "Status changed from ACTIVE to ON_LEAVE", actor: "School Office", timestamp: "2026-08-01" },
-  { id: "al10", teacherId: "t7", action: "Account created", actor: "School Office", timestamp: "2015-09-01" },
-  { id: "al11", teacherId: "t7", action: "Status changed from ACTIVE to INACTIVE", actor: "School Office", timestamp: "2019-07-31" },
-];
+const loadTeachers = () => {
+  try {
+    const raw = localStorage.getItem(TEACHERS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Private browsing / storage disabled — fall through to an empty list.
+  }
+  return [];
+};
+
+const loadAuditLog = () => {
+  try {
+    const raw = localStorage.getItem(AUDIT_LOG_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Private browsing / storage disabled — fall through to an empty list.
+  }
+  return [];
+};
+
+export const teacherRecords = loadTeachers();
+export const teacherAuditLog = loadAuditLog();
+
+const persistTeachers = () => {
+  try {
+    localStorage.setItem(TEACHERS_KEY, JSON.stringify(teacherRecords));
+  } catch {
+    // Falls back to in-memory-only for this tab.
+  }
+};
+
+const persistAuditLog = () => {
+  try {
+    localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(teacherAuditLog));
+  } catch {
+    // Falls back to in-memory-only for this tab.
+  }
+};
+
+export const addTeacher = (teacher) => {
+  teacherRecords.push(teacher);
+  persistTeachers();
+};
+
+export const updateTeacher = (id, patch) => {
+  const t = teacherRecords.find((x) => x.id === id);
+  if (t) Object.assign(t, patch);
+  persistTeachers();
+};
+
+export const addTeacherAuditLogEntry = (entry) => {
+  teacherAuditLog.push(entry);
+  persistAuditLog();
+};
+
+export const subscribeToTeachers = (callback) => {
+  const handler = (e) => {
+    if (e.key !== TEACHERS_KEY && e.key !== AUDIT_LOG_KEY) return;
+    const nextTeachers = loadTeachers();
+    teacherRecords.length = 0;
+    teacherRecords.push(...nextTeachers);
+    const nextLog = loadAuditLog();
+    teacherAuditLog.length = 0;
+    teacherAuditLog.push(...nextLog);
+    callback();
+  };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+};
 
 // Recomputed on every call (not a cached module-level object) so a student
 // created via the Admin Portal's New Student wizard is immediately

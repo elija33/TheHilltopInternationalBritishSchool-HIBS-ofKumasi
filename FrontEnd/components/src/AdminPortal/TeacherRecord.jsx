@@ -8,6 +8,8 @@ import {
   fullName,
   assignmentAvailability,
   generateTempPassword,
+  updateTeacher,
+  addTeacherAuditLogEntry,
 } from "./teacherData";
 
 const TABS = ["Profile", "Employment", "Assignments", "Qualifications & Documents", "Activity"];
@@ -30,7 +32,8 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
   const [changingStatus, setChangingStatus] = useState(false);
   const [tempPassword, setTempPassword] = useState(null);
   const [deactivateWarning, setDeactivateWarning] = useState(null);
-  const [log, setLog] = useState([]);
+  const [assignmentsSaved, setAssignmentsSaved] = useState(false);
+  const [assignmentsError, setAssignmentsError] = useState(null);
 
   if (!teacher) {
     return (
@@ -42,16 +45,30 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
   }
 
   const addLog = (action) => {
-    setLog((prev) => [
-      { action, actor: "School Office", timestamp: new Date().toISOString().split("T")[0] },
-      ...prev,
-    ]);
+    addTeacherAuditLogEntry({
+      id: `al-${Date.now()}`,
+      teacherId: teacher.id,
+      action,
+      actor: "School Office",
+      timestamp: new Date().toISOString().split("T")[0],
+    });
   };
 
+  // Local draft only — nothing is saved to the real, persisted teacherRecords
+  // store until the relevant Save button is clicked (see persistTeacher
+  // below), same as every other form in this app.
   const update = (field, value) => setTeacher((prev) => ({ ...prev, [field]: value }));
+
+  const persistTeacher = (patch) => updateTeacher(teacher.id, patch);
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
+    persistTeacher({
+      email: teacher.email,
+      phone: teacher.phone,
+      address: teacher.address,
+      emergencyContact: teacher.emergencyContact,
+    });
     setEditing(false);
     addLog("Profile details updated");
   };
@@ -59,7 +76,8 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
   const handleChangeStatus = (e) => {
     e.preventDefault();
     const previous = teacher.status;
-    setTeacher((prev) => ({ ...prev, status: statusDraft }));
+    persistTeacher({ status: statusDraft });
+    update("status", statusDraft);
     setChangingStatus(false);
     addLog(`Status changed from ${STATUS_LABEL[previous]} to ${STATUS_LABEL[statusDraft]}`);
   };
@@ -80,11 +98,9 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
     if (!window.confirm(`Deactivate ${fullName(teacher)}? They will no longer be able to log in.`)) {
       return;
     }
-    setTeacher((prev) => ({
-      ...prev,
-      status: "INACTIVE",
-      endDate: new Date().toISOString().split("T")[0],
-    }));
+    const endDate = new Date().toISOString().split("T")[0];
+    updateTeacher(teacher.id, { status: "INACTIVE", endDate });
+    setTeacher((prev) => ({ ...prev, status: "INACTIVE", endDate }));
     setDeactivateWarning(null);
     addLog("Status changed to Inactive (deactivated)");
   };
@@ -93,7 +109,29 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
 
   const updateClassTeacherOf = (value) => {
     update("classTeacherOf", value || null);
-    addLog(value ? `Assigned as class teacher of ${value}` : "Removed as class teacher");
+    setAssignmentsSaved(false);
+    setAssignmentsError(null);
+  };
+
+  const handleSaveAssignments = () => {
+    // A subject row with no class selected is meaningless — it won't show
+    // up anywhere (not on this list, not on the teacher's own portal), so
+    // block the save instead of silently persisting a dangling row.
+    const incomplete = teacher.subjectAssignments.some((row) => row.classes.length === 0);
+    if (incomplete) {
+      setAssignmentsError(
+        "Select at least one class for each subject below before saving — a subject with no class selected won't show up anywhere.",
+      );
+      setAssignmentsSaved(false);
+      return;
+    }
+    setAssignmentsError(null);
+    persistTeacher({
+      classTeacherOf: teacher.classTeacherOf,
+      subjectAssignments: teacher.subjectAssignments,
+    });
+    addLog("Assignments updated");
+    setAssignmentsSaved(true);
   };
 
   const addSubjectAssignment = () => {
@@ -101,6 +139,8 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       ...teacher.subjectAssignments,
       { subject: SUBJECT_LIST[0], classes: [] },
     ]);
+    setAssignmentsSaved(false);
+    setAssignmentsError(null);
   };
 
   const updateSubjectRow = (index, field, value) => {
@@ -108,6 +148,8 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       i === index ? { ...row, [field]: value } : row,
     );
     update("subjectAssignments", next);
+    setAssignmentsSaved(false);
+    setAssignmentsError(null);
   };
 
   const toggleRowClass = (index, className) => {
@@ -122,6 +164,8 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       "subjectAssignments",
       teacher.subjectAssignments.filter((_, i) => i !== index),
     );
+    setAssignmentsSaved(false);
+    setAssignmentsError(null);
   };
 
   return (
@@ -367,9 +411,16 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
               </button>
             </div>
           ))}
-          <button className="portal-link-btn" onClick={addSubjectAssignment}>
-            + Add another subject
-          </button>
+          <div style={{ display: "flex", gap: "0.6rem", marginTop: "0.5rem", alignItems: "center" }}>
+            <button className="portal-link-btn" onClick={addSubjectAssignment}>
+              + Add another subject
+            </button>
+            <button className="portal-link-btn" onClick={handleSaveAssignments}>
+              Save assignments
+            </button>
+            {assignmentsSaved && <p className="portal-success">Assignments saved.</p>}
+          </div>
+          {assignmentsError && <p className="portal-notice">{assignmentsError}</p>}
         </div>
       )}
 
@@ -425,18 +476,21 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       {activeTab === "Activity" && (
         <div className="admin-section-card">
           <h2>Activity</h2>
-          <ul style={{ paddingLeft: "1.2rem" }}>
-            {[
-              ...log,
-              ...teacherAuditLog
+          {teacherAuditLog.filter((a) => a.teacherId === teacher.id).length === 0 ? (
+            <p className="portal-empty">No activity recorded yet.</p>
+          ) : (
+            <ul style={{ paddingLeft: "1.2rem" }}>
+              {teacherAuditLog
                 .filter((a) => a.teacherId === teacher.id)
-                .map((a) => ({ action: a.action, actor: a.actor, timestamp: a.timestamp })),
-            ].map((entry, i) => (
-              <li key={i} style={{ marginBottom: "0.4rem" }}>
-                <strong>{entry.timestamp}</strong> — {entry.action} ({entry.actor})
-              </li>
-            ))}
-          </ul>
+                .slice()
+                .reverse()
+                .map((entry) => (
+                  <li key={entry.id} style={{ marginBottom: "0.4rem" }}>
+                    <strong>{entry.timestamp}</strong> — {entry.action} ({entry.actor})
+                  </li>
+                ))}
+            </ul>
+          )}
         </div>
       )}
     </div>
