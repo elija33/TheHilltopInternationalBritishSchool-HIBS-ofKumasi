@@ -28,6 +28,7 @@ const TABS = [
   { to: "announcements", label: "Announcements", Icon: IconMegaphone },
   { to: "photos", label: "Photos", Icon: IconUpload },
   { to: "teaching-staff", label: "Teaching Staff", Icon: IconPeople },
+  { to: "board-of-directors", label: "Board of Directors", Icon: IconPeople },
   { to: "admin-staff", label: "Administrative Staff", Icon: IconPeople },
   { to: "alumni", label: "Alumni", Icon: IconPeople },
   { to: "pta", label: "PTA", Icon: IconPeople },

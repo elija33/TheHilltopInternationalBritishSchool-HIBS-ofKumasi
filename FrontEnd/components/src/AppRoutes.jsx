@@ -59,6 +59,7 @@ import AdminAnnouncements from "./AdminPortal/Announcements";
 import AdminCarousel from "./AdminPortal/Carousel";
 import AdminPhotos from "./AdminPortal/Photos";
 import AdminTeachingStaff from "./AdminPortal/TeachingStaffAdmin";
+import AdminBoardOfDirectors from "./AdminPortal/BoardOfDirectorsAdmin";
 import AdminAdministrativeStaff from "./AdminPortal/AdministrativeStaff";
 import AdminAlumni from "./AdminPortal/Alumni";
 import AdminBoardingChecklist from "./AdminPortal/BoardingChecklist";
@@ -79,6 +80,7 @@ import SubAdminParents from "./SubAdminPortal/Parents";
 import SubAdminClasses from "./SubAdminPortal/Classes";
 import SubAdminPhotos from "./SubAdminPortal/Photos";
 import SubAdminTeachingStaff from "./SubAdminPortal/TeachingStaff";
+import SubAdminBoardOfDirectors from "./SubAdminPortal/BoardOfDirectors";
 import SubAdminAdministrativeStaff from "./SubAdminPortal/AdministrativeStaff";
 import SubAdminAlumni from "./SubAdminPortal/Alumni";
 import SubAdminPta from "./SubAdminPortal/Pta";
@@ -181,6 +183,7 @@ const AppRoutes = () => {
         <Route path="carousel" element={<AdminCarousel />} />
         <Route path="photos" element={<AdminPhotos />} />
         <Route path="teaching-staff" element={<AdminTeachingStaff />} />
+        <Route path="board-of-directors" element={<AdminBoardOfDirectors />} />
         <Route path="admin-staff" element={<AdminAdministrativeStaff />} />
         <Route path="alumni" element={<AdminAlumni />} />
         <Route path="boarding-checklist" element={<AdminBoardingChecklist />} />
@@ -221,6 +224,7 @@ const AppRoutes = () => {
         <Route path="announcements" element={<AdminAnnouncements />} />
         <Route path="photos" element={<SubAdminPhotos />} />
         <Route path="teaching-staff" element={<SubAdminTeachingStaff />} />
+        <Route path="board-of-directors" element={<SubAdminBoardOfDirectors />} />
         <Route path="admin-staff" element={<SubAdminAdministrativeStaff />} />
         <Route path="alumni" element={<SubAdminAlumni />} />
         <Route path="pta" element={<SubAdminPta />} />
