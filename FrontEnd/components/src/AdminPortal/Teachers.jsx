@@ -9,7 +9,11 @@ import {
   roleKind,
   subscribeToTeachers,
 } from "./teacherData";
-import { pendingAccountRequests } from "./approvals";
+import {
+  accountRequests,
+  cancelAccountRequest,
+  subscribeToAccountRequests,
+} from "./accountRequestsStore";
 
 const STATUS_LABEL = {
   ACTIVE: "Active",
@@ -35,6 +39,7 @@ const Teachers = ({ basePath = "/portal/admin", showPendingRequests = false }) =
   const [classFilter, setClassFilter] = useState("all");
 
   useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
 
   const filtered = useMemo(() => {
     return teacherRecords.filter((t) => {
@@ -65,12 +70,14 @@ const Teachers = ({ basePath = "/portal/admin", showPendingRequests = false }) =
     });
   }, [query, statusFilter, roleFilter, subjectFilter, classFilter, renderTick]);
 
-  const myPendingTeachers = pendingAccountRequests.filter((r) => r.type === "TEACHER");
+  const myPendingTeachers = accountRequests.filter((r) => r.type === "TEACHER");
 
-  const cancelRequest = (id) => {
-    const idx = pendingAccountRequests.findIndex((r) => r.id === id);
-    if (idx !== -1) pendingAccountRequests.splice(idx, 1);
-    forceRender((n) => n + 1);
+  const cancelRequest = async (id) => {
+    try {
+      await cancelAccountRequest(id);
+    } catch {
+      forceRender((n) => n + 1);
+    }
   };
 
   return (

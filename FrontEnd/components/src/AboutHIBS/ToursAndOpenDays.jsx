@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "../ContactUs/ContactUs.css";
-import { addTourVisit, nextTourVisitId } from "../AdminPortal/tourVisitsStore";
+import { addTourVisit } from "../AdminPortal/tourVisitsStore";
 
 const MESSAGE_LIMIT = 2000;
 
@@ -24,27 +24,27 @@ const ToursAndOpenDays = () => {
   const [preferredTime, setPreferredTime] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    addTourVisit({
-      id: nextTourVisitId(),
-      fullName,
-      email,
-      phone,
-      visitDate,
-      preferredTime,
-      message,
-      submittedAt: new Date().toISOString().split("T")[0],
-      status: "PENDING",
-    });
-    setFullName("");
-    setEmail("");
-    setPhone("");
-    setVisitDate("");
-    setPreferredTime("");
-    setMessage("");
-    setSent(true);
+    setError("");
+    setSending(true);
+    try {
+      await addTourVisit({ fullName, email, phone, visitDate, preferredTime, message });
+      setFullName("");
+      setEmail("");
+      setPhone("");
+      setVisitDate("");
+      setPreferredTime("");
+      setMessage("");
+      setSent(true);
+    } catch (err) {
+      setError(err.message || "Couldn't send your request. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -134,9 +134,11 @@ const ToursAndOpenDays = () => {
             </span>
           </div>
 
-          <button type="submit" className="contact-submit">
-            Send message
+          <button type="submit" className="contact-submit" disabled={sending}>
+            {sending ? "Sending…" : "Send message"}
           </button>
+
+          {error && <p className="contact-error">{error}</p>}
 
           {sent && (
             <p className="contact-success">

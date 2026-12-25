@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./ContactUs.css";
-import { addContactMessage, nextContactMessageId } from "../AdminPortal/contactMessages";
+import { addContactMessage } from "../AdminPortal/contactMessages";
 
 const MESSAGE_LIMIT = 2000;
 
@@ -25,27 +25,27 @@ const ContactUs = () => {
   const [classApplyingFor, setClassApplyingFor] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    addContactMessage({
-      id: nextContactMessageId(),
-      fullName,
-      email,
-      phone,
-      childName,
-      classApplyingFor,
-      message,
-      submittedAt: new Date().toISOString().split("T")[0],
-      read: false,
-    });
-    setFullName("");
-    setEmail("");
-    setPhone("");
-    setChildName("");
-    setClassApplyingFor("");
-    setMessage("");
-    setSent(true);
+    setError("");
+    setSending(true);
+    try {
+      await addContactMessage({ fullName, email, phone, childName, classApplyingFor, message });
+      setFullName("");
+      setEmail("");
+      setPhone("");
+      setChildName("");
+      setClassApplyingFor("");
+      setMessage("");
+      setSent(true);
+    } catch (err) {
+      setError(err.message || "Couldn't send your message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -136,9 +136,11 @@ const ContactUs = () => {
             </span>
           </div>
 
-          <button type="submit" className="contact-submit">
-            Send message
+          <button type="submit" className="contact-submit" disabled={sending}>
+            {sending ? "Sending…" : "Send message"}
           </button>
+
+          {error && <p className="contact-error">{error}</p>}
 
           {sent && (
             <p className="contact-success">

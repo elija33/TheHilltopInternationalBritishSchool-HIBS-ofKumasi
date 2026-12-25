@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { students, headmasters } from "../AdminPortal/mockData";
+import React, { useEffect, useState } from "react";
+import { students } from "../AdminPortal/mockData";
+import { headmasters, subscribeToHeadmasters } from "../AdminPortal/headmastersStore";
 import { CLASS_LIST, teacherRecords, fullName } from "../AdminPortal/teacherData";
 
 const Classes = () => {
@@ -8,6 +9,8 @@ const Classes = () => {
   const [error, setError] = useState(null);
   const [added, setAdded] = useState(false);
   const [selectedClass, setSelectedClass] = useState(CLASS_LIST[0] || null);
+
+  useEffect(() => subscribeToHeadmasters(() => forceRender((n) => n + 1)), []);
 
   const handleSubmit = (e) => {
     e.preventDefault();

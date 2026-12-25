@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AnnouncementCard from "./AnnouncementCard";
 import { getMainPageAnnouncements } from "./announcementsUtils";
+import { subscribeToAnnouncements } from "../AdminPortal/announcementsStore";
 
 const PREVIEW_COUNT = 3;
 
 const NewsSection = () => {
+  const [, forceRender] = useState(0);
+  useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
   const items = getMainPageAnnouncements().slice(0, PREVIEW_COUNT);
 
   return (

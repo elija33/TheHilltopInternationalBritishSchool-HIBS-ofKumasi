@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CARDS_META,
   photoSubmissions,
@@ -7,6 +7,8 @@ import {
   rejectPhotoSubmission,
   getApprovedPhotosForCard,
   removeApprovedPhoto,
+  subscribeToPhotoSubmissions,
+  subscribeToWhyHibsPhotos,
 } from "./whyHibsPhotos";
 import { compressImageFile } from "./imageUpload";
 import { admin } from "./mockData";
@@ -21,6 +23,15 @@ const Photos = () => {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
+
+  useEffect(() => {
+    const unsubA = subscribeToPhotoSubmissions(() => forceRender((n) => n + 1));
+    const unsubB = subscribeToWhyHibsPhotos(() => forceRender((n) => n + 1));
+    return () => {
+      unsubA();
+      unsubB();
+    };
+  }, []);
 
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -39,59 +50,65 @@ const Photos = () => {
     }
   };
 
-  const handlePublish = (e) => {
+  const handlePublish = async (e) => {
     e.preventDefault();
     if (previews.length === 0) {
       setError("Choose at least one image before publishing.");
       return;
     }
     const meta = CARDS_META.find((c) => c.key === cardKey);
+    setError("");
+    setBusy(true);
     try {
-      previews.forEach((dataUrl) => {
-        publishPhotoDirectly({
+      for (const dataUrl of previews) {
+        await publishPhotoDirectly({
           cardKey,
           cardLabel: meta.label,
           imageDataUrl: dataUrl,
           publishedBy: admin.name,
         });
-      });
-    } catch {
-      setError("That batch is too large to save, even after compression. Try fewer or smaller photos.");
-      return;
+      }
+      setPreviews([]);
+      setPublished(true);
+    } catch (err) {
+      setError(err.message || "Couldn't publish those photos. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setPreviews([]);
-    setPublished(true);
-    forceRender((n) => n + 1);
   };
 
   const pending = photoSubmissions.filter((s) => s.status === "PENDING");
 
-  const approve = (s) => {
+  const approve = async (s) => {
     try {
-      approvePhotoSubmission(s.id, admin.name);
-    } catch {
-      setError("Couldn't save that approval — storage may be full.");
-      return;
+      await approvePhotoSubmission(s.id, admin.name);
+    } catch (err) {
+      setError(err.message || "Couldn't save that approval.");
     }
-    forceRender((n) => n + 1);
   };
 
-  const reject = (s) => {
+  const reject = async (s) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the sub admin why you're rejecting this before confirming.");
       return;
     }
-    rejectPhotoSubmission(s.id, admin.name, note);
-    setRejectingId(null);
-    setRejectNote("");
-    setRejectError("");
-    forceRender((n) => n + 1);
+    try {
+      await rejectPhotoSubmission(s.id, admin.name, note);
+      setRejectingId(null);
+      setRejectNote("");
+      setRejectError("");
+    } catch (err) {
+      setRejectError(err.message || "Couldn't save that rejection.");
+    }
   };
 
-  const removePhoto = (photoId) => {
-    removeApprovedPhoto(photoId, admin.name);
-    forceRender((n) => n + 1);
+  const removePhoto = async (photoId) => {
+    try {
+      await removeApprovedPhoto(photoId, admin.name);
+    } catch (err) {
+      setError(err.message || "Couldn't remove that photo.");
+    }
   };
 
   return (

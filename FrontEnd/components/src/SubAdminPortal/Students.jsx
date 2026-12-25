@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { students } from "../AdminPortal/mockData";
-import { pendingAccountRequests } from "../AdminPortal/approvals";
+import {
+  accountRequests,
+  submitAccountRequest,
+  cancelAccountRequest,
+  subscribeToAccountRequests,
+} from "../AdminPortal/accountRequestsStore";
 import { CLASS_LIST } from "../AdminPortal/teacherData";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
 
@@ -12,28 +17,35 @@ const Students = () => {
   const [name, setName] = useState("");
   const [className, setClassName] = useState(CLASS_LIST[0]);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name) return;
-    pendingAccountRequests.push({
-      id: `paq-${Date.now()}`,
-      type: "STUDENT",
-      proposedData: { name, class: className },
-      requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
-      requestedAt: new Date().toISOString().split("T")[0],
-    });
-    setName("");
-    setSubmitted(true);
-    forceRender((n) => n + 1);
+    try {
+      await submitAccountRequest({
+        type: "STUDENT",
+        proposedData: { name, class: className },
+        requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
+      });
+      setName("");
+      setSubmitted(true);
+      setError(null);
+    } catch (err) {
+      setError(err.message || "Couldn't submit that request.");
+    }
   };
 
-  const myPending = pendingAccountRequests.filter((r) => r.type === "STUDENT");
+  const myPending = accountRequests.filter((r) => r.type === "STUDENT");
 
-  const cancelRequest = (id) => {
-    const idx = pendingAccountRequests.findIndex((r) => r.id === id);
-    if (idx !== -1) pendingAccountRequests.splice(idx, 1);
-    forceRender((n) => n + 1);
+  const cancelRequest = async (id) => {
+    try {
+      await cancelAccountRequest(id);
+    } catch (err) {
+      setError(err.message || "Couldn't cancel that request.");
+    }
   };
 
   const filtered = students.filter(
@@ -83,6 +95,7 @@ const Students = () => {
           Submit for approval
         </button>
         {submitted && <p className="portal-success">Submitted — waiting on headmaster approval.</p>}
+        {error && <p className="portal-notice" style={{ marginTop: "0.75rem" }}>{error}</p>}
       </form>
 
       {myPending.length > 0 && (

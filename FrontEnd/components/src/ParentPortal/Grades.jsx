@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { currentTerm, previousTerm, arrearsPolicyEnabled, arrearsMessage } from "./mockData";
+import { currentTerm, previousTerm } from "./mockData";
+import { schoolSettings, subscribeToSettings } from "../AdminPortal/settingsStore";
 import { computeTermMark } from "../StudentPortal/gradeUtils";
 
 const statusBadge = (status) => {
@@ -92,8 +93,11 @@ const SubjectCard = ({ subject }) => {
 const Grades = () => {
   const { child } = useOutletContext();
   const [term, setTerm] = useState("current");
+  const [, forceRender] = useState(0);
 
-  const withheld = arrearsPolicyEnabled && child.arrearsWithheld;
+  useEffect(() => subscribeToSettings(() => forceRender((n) => n + 1)), []);
+
+  const withheld = schoolSettings.arrearsPolicyEnabled && child.arrearsWithheld;
 
   return (
     <div>
@@ -149,7 +153,7 @@ const Grades = () => {
           <div className="portal-card">
             <h2>Report card</h2>
             {withheld ? (
-              <p className="portal-notice">{arrearsMessage}</p>
+              <p className="portal-notice">{schoolSettings.arrearsMessage}</p>
             ) : (
               <button className="portal-link-btn">Download report card</button>
             )}

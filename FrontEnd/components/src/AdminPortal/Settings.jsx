@@ -1,19 +1,42 @@
-import React, { useState } from "react";
-import {
-  classRankingsEnabled as initialRankings,
-  arrearsPolicyEnabled as initialArrearsPolicy,
-  arrearsMessage as initialArrearsMessage,
-} from "./mockData";
+import React, { useEffect, useState } from "react";
+import { schoolSettings, subscribeToSettings, updateSettings } from "./settingsStore";
 
 const Settings = () => {
-  const [rankingsEnabled, setRankingsEnabled] = useState(initialRankings);
-  const [arrearsPolicyEnabled, setArrearsPolicyEnabled] = useState(initialArrearsPolicy);
-  const [arrearsMessage, setArrearsMessage] = useState(initialArrearsMessage);
+  const [rankingsEnabled, setRankingsEnabled] = useState(schoolSettings.classRankingsEnabled);
+  const [arrearsPolicyEnabled, setArrearsPolicyEnabled] = useState(schoolSettings.arrearsPolicyEnabled);
+  const [arrearsMessage, setArrearsMessage] = useState(schoolSettings.arrearsMessage);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSave = (e) => {
+  // Picks up the server's values once hydration completes, and whenever
+  // another admin changes settings elsewhere.
+  useEffect(
+    () =>
+      subscribeToSettings(() => {
+        setRankingsEnabled(schoolSettings.classRankingsEnabled);
+        setArrearsPolicyEnabled(schoolSettings.arrearsPolicyEnabled);
+        setArrearsMessage(schoolSettings.arrearsMessage);
+      }),
+    [],
+  );
+
+  const handleSave = async (e) => {
     e.preventDefault();
-    setSaved(true);
+    setError("");
+    setSaving(true);
+    try {
+      await updateSettings({
+        classRankingsEnabled: rankingsEnabled,
+        arrearsPolicyEnabled,
+        arrearsMessage,
+      });
+      setSaved(true);
+    } catch (err) {
+      setError(err.message || "Couldn't save settings. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -79,8 +102,9 @@ const Settings = () => {
         </div>
       </div>
 
-      <button type="submit" className="portal-link-btn">
-        Save settings
+      {error && <p className="portal-notice">{error}</p>}
+      <button type="submit" className="portal-link-btn" disabled={saving}>
+        {saving ? "Saving…" : "Save settings"}
       </button>
       {saved && <p className="portal-success">Settings saved.</p>}
     </form>

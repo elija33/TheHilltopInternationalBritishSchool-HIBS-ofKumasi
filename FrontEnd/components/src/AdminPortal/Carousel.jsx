@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   carouselSlides,
-  nextCarouselSlideId,
   addCarouselSlide,
   removeCarouselSlide,
   moveCarouselSlide,
+  subscribeToCarouselSlides,
 } from "./carouselSlides";
 import { compressImageFile } from "./imageUpload";
 
@@ -15,6 +15,8 @@ const Carousel = () => {
   const [alt, setAlt] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => subscribeToCarouselSlides(() => forceRender((n) => n + 1)), []);
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
@@ -33,38 +35,44 @@ const Carousel = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const finalUrl = uploadedPreview || imageUrl.trim();
     if (!finalUrl) {
       setError("Upload an image or enter an image URL before adding a slide.");
       return;
     }
+    setError("");
+    setBusy(true);
     try {
-      addCarouselSlide({
-        id: nextCarouselSlideId(),
+      await addCarouselSlide({
         imageUrl: finalUrl,
         alt: alt.trim() || "HIBS homepage carousel image",
       });
-    } catch {
-      setError("That image is too large to save, even after compression. Try a smaller photo.");
-      return;
+      setImageUrl("");
+      setUploadedPreview(null);
+      setAlt("");
+    } catch (err) {
+      setError(err.message || "Couldn't save that slide. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setError("");
-    setImageUrl("");
-    setUploadedPreview(null);
-    setAlt("");
-    forceRender((n) => n + 1);
   };
 
-  const remove = (id) => {
-    removeCarouselSlide(id);
-    forceRender((n) => n + 1);
+  const remove = async (id) => {
+    try {
+      await removeCarouselSlide(id);
+    } catch (err) {
+      alert(err.message || "Couldn't delete that slide.");
+    }
   };
 
-  const move = (id, direction) => {
-    moveCarouselSlide(id, direction);
-    forceRender((n) => n + 1);
+  const move = async (id, direction) => {
+    try {
+      await moveCarouselSlide(id, direction);
+    } catch (err) {
+      alert(err.message || "Couldn't reorder that slide.");
+    }
   };
 
   return (

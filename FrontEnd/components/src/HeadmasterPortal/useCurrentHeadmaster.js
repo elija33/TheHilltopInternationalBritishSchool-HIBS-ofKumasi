@@ -1,4 +1,4 @@
-import { headmasters } from "../AdminPortal/mockData";
+import { headmasters } from "../AdminPortal/headmastersStore";
 import { getLoggedInHeadmasterId } from "./session";
 
 // Falls back to the first approved headmaster for quick direct access

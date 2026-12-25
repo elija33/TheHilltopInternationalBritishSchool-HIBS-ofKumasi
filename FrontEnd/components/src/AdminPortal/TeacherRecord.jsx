@@ -7,10 +7,10 @@ import {
   SUBJECT_LIST,
   fullName,
   assignmentAvailability,
-  generateTempPassword,
   updateTeacher,
   addTeacherAuditLogEntry,
 } from "./teacherData";
+import { issueTemporaryPassword } from "../auth/credentialsStore";
 
 const TABS = ["Profile", "Employment", "Assignments", "Qualifications & Documents", "Activity"];
 
@@ -83,7 +83,7 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
   };
 
   const handleResetPassword = () => {
-    setTempPassword(generateTempPassword());
+    setTempPassword(issueTemporaryPassword("teacher", teacher.id));
     addLog("Password reset — new temporary password issued");
   };
 

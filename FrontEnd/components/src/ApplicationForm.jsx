@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./ApplicationForm.css";
-import { addApplication, nextApplicationId } from "./AdminPortal/applicationsStore";
+import { addApplication } from "./AdminPortal/applicationsStore";
 import { getLoggedInApplicant } from "./applicantSession";
 import { compressImageFile } from "./AdminPortal/imageUpload";
 
@@ -120,6 +120,7 @@ const ApplicationForm = () => {
   const [documentErrors, setDocumentErrors] = useState({});
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!applicant) {
     return <Navigate to={`/apply/account/${type}`} replace />;
@@ -178,18 +179,22 @@ const ApplicationForm = () => {
     }
   };
 
-  const handleSubmit = () => {
-    const id = nextApplicationId();
-    addApplication({
-      id,
-      type: isTransfer ? "Transfer Student" : "New Student",
-      student,
-      guardian,
-      documents,
-      submittedAt: new Date().toISOString().split("T")[0],
-      status: "NEW",
-    });
-    setSubmitted(id);
+  const handleSubmit = async () => {
+    setError("");
+    setSubmitting(true);
+    try {
+      const created = await addApplication({
+        type: isTransfer ? "Transfer Student" : "New Student",
+        student,
+        guardian,
+        documents,
+      });
+      setSubmitted(created.id);
+    } catch (err) {
+      setError(err.message || "Couldn't submit your application. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -574,8 +579,13 @@ const ApplicationForm = () => {
               <span />
             )}
             {step.key === "review" ? (
-              <button type="button" className="af-btn-primary" onClick={handleSubmit}>
-                Submit application
+              <button
+                type="button"
+                className="af-btn-primary"
+                onClick={handleSubmit}
+                disabled={submitting}
+              >
+                {submitting ? "Submitting…" : "Submit application"}
               </button>
             ) : (
               <button type="button" className="af-btn-primary" onClick={goNext}>

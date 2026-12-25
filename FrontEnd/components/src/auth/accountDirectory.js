@@ -5,7 +5,9 @@
 // /teacher) — Student and Parent logins have no account records at all in
 // this demo (ParentLogin redirects to a hardcoded child, StudentLogin has no
 // id concept), so there's nothing to look up for them yet.
-import { admin, subAdmins, accountants, headmasters } from "../AdminPortal/mockData";
+import { admin } from "../AdminPortal/mockData";
+import { subAdmins, accountants } from "../AdminPortal/staffAccountsStore";
+import { headmasters } from "../AdminPortal/headmastersStore";
 import { teacherRecords, fullName } from "../AdminPortal/teacherData";
 
 const norm = (s) => (s || "").trim().toLowerCase();
@@ -21,12 +23,13 @@ export const findAccountForRole = (role, contact) => {
         : null;
 
     case "subadmin": {
-      const sa = subAdmins.find((x) => x.status === "ACTIVE" && norm(x.email) === needle);
+      // subAdmins is already active-only (server-enforced).
+      const sa = subAdmins.find((x) => norm(x.email) === needle);
       return sa ? { role, accountId: sa.id, name: sa.name, email: sa.email } : null;
     }
 
     case "accountant": {
-      const acc = accountants.find((x) => x.status === "ACTIVE" && norm(x.email) === needle);
+      const acc = accountants.find((x) => norm(x.email) === needle);
       return acc ? { role, accountId: acc.id, name: acc.name, email: acc.email } : null;
     }
 

@@ -1,4 +1,4 @@
-import { subAdmins } from "../AdminPortal/mockData";
+import { subAdmins } from "../AdminPortal/staffAccountsStore";
 import { getLoggedInSubAdminId } from "./session";
 
 // Falls back to the first ACTIVE sub admin for quick direct access without

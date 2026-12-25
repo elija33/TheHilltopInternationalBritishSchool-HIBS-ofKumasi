@@ -6,3 +6,9 @@ dist/
 # .env.uat/.env.production files (no .local suffix) hold no secrets today
 # and are meant to be shared, so they are NOT ignored.
 .env*.local
+
+# BackEnd/.env holds real secrets (DB connection string, admin key, JWT
+# secret) for local development — only .env.example is meant to be shared.
+BackEnd/.env
+BackEnd/uploads/
+BackEnd/uploads-test/

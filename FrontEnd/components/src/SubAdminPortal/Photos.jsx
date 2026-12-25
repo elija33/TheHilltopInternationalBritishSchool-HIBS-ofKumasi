@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CARDS_META,
   photoSubmissions,
   submitPhotoForApproval,
   cancelPhotoSubmission,
+  subscribeToPhotoSubmissions,
 } from "../AdminPortal/whyHibsPhotos";
 import { compressImageFile } from "../AdminPortal/imageUpload";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -16,6 +17,8 @@ const Photos = () => {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => subscribeToPhotoSubmissions(() => forceRender((n) => n + 1)), []);
 
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -34,38 +37,43 @@ const Photos = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (previews.length === 0) {
       setError("Choose at least one image before submitting.");
       return;
     }
     const meta = CARDS_META.find((c) => c.key === cardKey);
+    setError("");
+    setBusy(true);
     try {
-      previews.forEach((dataUrl) => {
-        submitPhotoForApproval({
+      for (const dataUrl of previews) {
+        await submitPhotoForApproval({
           cardKey,
           cardLabel: meta.label,
           imageDataUrl: dataUrl,
           submittedBy: subAdmin ? subAdmin.name : "Sub Admin",
         });
-      });
-    } catch {
-      setError("That batch is too large to submit, even after compression. Try fewer or smaller photos.");
-      return;
+      }
+      setPreviews([]);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || "Couldn't submit those photos. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setPreviews([]);
-    setSubmitted(true);
-    forceRender((n) => n + 1);
   };
 
   const myPending = photoSubmissions.filter(
     (s) => s.status === "PENDING" && s.submittedBy === (subAdmin ? subAdmin.name : "Sub Admin"),
   );
 
-  const cancel = (id) => {
-    cancelPhotoSubmission(id);
-    forceRender((n) => n + 1);
+  const cancel = async (id) => {
+    try {
+      await cancelPhotoSubmission(id);
+    } catch (err) {
+      setError(err.message || "Couldn't cancel that submission.");
+    }
   };
 
   return (

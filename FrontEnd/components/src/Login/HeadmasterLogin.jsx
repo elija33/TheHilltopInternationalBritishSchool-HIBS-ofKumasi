@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
-import { headmasters } from "../AdminPortal/mockData";
+import { headmasters, subscribeToHeadmasters } from "../AdminPortal/headmastersStore";
 import { setLoggedInHeadmasterId } from "../HeadmasterPortal/session";
 
 const HeadmasterLogin = () => {
-  // Recomputed each render so a newly admin-approved headmaster is reachable
-  // right away.
+  const [, forceRender] = useState(0);
+  // Subscribe so a newly admin-approved headmaster is reachable without a
+  // manual refresh, once hydration from the server completes.
+  useEffect(() => subscribeToHeadmasters(() => forceRender((n) => n + 1)), []);
+
   if (headmasters.length === 0) {
     return (
       <div className="login-page container">

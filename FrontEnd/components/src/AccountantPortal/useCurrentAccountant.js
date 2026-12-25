@@ -1,4 +1,4 @@
-import { accountants } from "../AdminPortal/mockData";
+import { accountants } from "../AdminPortal/staffAccountsStore";
 import { getLoggedInAccountantId } from "./session";
 
 // Falls back to the first ACTIVE accountant for quick direct access without

@@ -1,24 +1,37 @@
-import React, { useState } from "react";
-import { pendingCorrections as initialCorrections } from "./mockData";
+import React, { useEffect, useState } from "react";
+import { pendingCorrections, resolveCorrection, rejectCorrection, subscribeToGradeCorrections } from "./gradeCorrectionsStore";
+import { admin } from "./mockData";
 
 const GradeCorrections = () => {
-  const [corrections, setCorrections] = useState(initialCorrections);
+  const [, forceRender] = useState(0);
   const [resolved, setResolved] = useState([]);
+  const [error, setError] = useState("");
 
-  const resolve = (id, decision) => {
-    const item = corrections.find((c) => c.id === id);
-    setCorrections((prev) => prev.filter((c) => c.id !== id));
-    setResolved((prev) => [{ ...item, decision }, ...prev]);
+  useEffect(() => subscribeToGradeCorrections(() => forceRender((n) => n + 1)), []);
+
+  const approve = (c) => {
+    try {
+      resolveCorrection(c, admin.name);
+      setResolved((prev) => [{ ...c, decision: "APPROVED" }, ...prev]);
+    } catch (err) {
+      setError(err.message || "Couldn't apply that correction.");
+    }
+  };
+
+  const reject = (c) => {
+    rejectCorrection(c);
+    setResolved((prev) => [{ ...c, decision: "REJECTED" }, ...prev]);
   };
 
   return (
     <div>
       <div className="admin-section-card">
         <h2>Pending requests</h2>
-        {corrections.length === 0 ? (
+        {error && <p className="portal-notice">{error}</p>}
+        {pendingCorrections.length === 0 ? (
           <p className="portal-empty">No grade correction requests are waiting.</p>
         ) : (
-          corrections.map((c) => (
+          pendingCorrections.map((c) => (
             <div
               key={c.id}
               style={{
@@ -39,13 +52,13 @@ const GradeCorrections = () => {
                 Requested by {c.requestedBy}: &ldquo;{c.reason}&rdquo;
               </p>
               <div style={{ display: "flex", gap: "0.6rem", marginTop: "0.6rem" }}>
-                <button className="portal-link-btn" onClick={() => resolve(c.id, "APPROVED")}>
+                <button className="portal-link-btn" onClick={() => approve(c)}>
                   Approve
                 </button>
                 <button
                   className="portal-link-btn"
                   style={{ background: "#9a1c1c" }}
-                  onClick={() => resolve(c.id, "REJECTED")}
+                  onClick={() => reject(c)}
                 >
                   Reject
                 </button>
@@ -87,9 +100,9 @@ const GradeCorrections = () => {
             </table>
           </div>
           <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.75rem" }}>
-            Approving applies the corrected mark and adds an &ldquo;updated&rdquo; note
-            visible to the family — never the reason or who made the change, which stays
-            here in the admin view only.
+            Approving applies the corrected mark directly to the student&rsquo;s record and
+            the family&rsquo;s portal view — never the reason or who made the change, which
+            stays here in the admin view only.
           </p>
         </div>
       )}

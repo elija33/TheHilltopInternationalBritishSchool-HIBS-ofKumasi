@@ -7,60 +7,28 @@
 // isn't granting anyone access, it's just a scheduling request for the
 // School Office to read and action. Both Admin and Sub Admin can see and
 // mark/delete these, same shared-visibility model as Announcements.
-//
-// localStorage-backed for the same reason as contactMessages.js: a visitor
-// submits from one browser tab and the dashboards live in another.
+// Backed by the real API (see /BackEnd) so a request reaches the school's
+// own server, not just the visitor's browser.
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiPatch, apiDelete } from "../apiClient.js";
 
-const STORAGE_KEY = "hibs_tour_visits";
+const store = createRemoteListStore(() => apiGet("/api/tour-requests"));
 
-const load = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
+export const tourVisits = store.items;
+export const subscribeToTourVisits = store.subscribe;
+
+export const addTourVisit = async (visit) => {
+  const created = await apiPost("/api/tour-requests", visit);
+  await store.hydrate();
+  return created;
 };
 
-export const tourVisits = load();
-
-const persist = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tourVisits));
-  } catch {
-    // If storage is unavailable, changes just won't survive a refresh or
-    // reach another tab — the in-memory list still works for this tab.
-  }
+export const updateTourVisit = async (id, updates) => {
+  await apiPatch(`/api/tour-requests/${id}`, updates);
+  await store.hydrate();
 };
 
-export const nextTourVisitId = () => `visit-${Date.now()}`;
-
-export const addTourVisit = (visit) => {
-  tourVisits.unshift(visit);
-  persist();
-};
-
-export const updateTourVisit = (id, updates) => {
-  const visit = tourVisits.find((v) => v.id === id);
-  if (visit) Object.assign(visit, updates);
-  persist();
-};
-
-export const deleteTourVisit = (id) => {
-  const idx = tourVisits.findIndex((v) => v.id === id);
-  if (idx !== -1) tourVisits.splice(idx, 1);
-  persist();
-};
-
-export const subscribeToTourVisits = (callback) => {
-  const handler = (e) => {
-    if (e.key !== STORAGE_KEY) return;
-    const next = load();
-    tourVisits.length = 0;
-    tourVisits.push(...next);
-    callback();
-  };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
+export const deleteTourVisit = async (id) => {
+  await apiDelete(`/api/tour-requests/${id}`);
+  await store.hydrate();
 };

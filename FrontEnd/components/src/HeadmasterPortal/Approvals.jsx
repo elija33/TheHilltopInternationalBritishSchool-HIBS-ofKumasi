@@ -1,14 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { addStudent, addParent } from "../AdminPortal/mockData";
-import { pendingAccountRequests } from "../AdminPortal/approvals";
+import {
+  accountRequests,
+  approveAccountRequest,
+  rejectAccountRequest,
+  subscribeToAccountRequests,
+} from "../AdminPortal/accountRequestsStore";
 import {
   assignmentAvailability,
   nextStaffId,
-  generateTempPassword,
   addTeacher,
   addTeacherAuditLogEntry,
 } from "../AdminPortal/teacherData";
+import { issueTemporaryPassword } from "../auth/credentialsStore";
 
 const TYPE_LABEL = { TEACHER: "Teacher", STUDENT: "Student", PARENT: "Parent" };
 
@@ -34,58 +39,64 @@ const Approvals = () => {
   const [filter, setFilter] = useState("ALL");
   const [resolved, setResolved] = useState([]);
   const [tempPassword, setTempPassword] = useState(null);
+  const [error, setError] = useState(null);
 
-  const approve = (req) => {
-    if (req.type === "TEACHER") {
-      const p = req.proposedData;
-      const newTeacher = {
-        id: `t-${Date.now()}`,
-        staffId: nextStaffId(),
-        title: p.title,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        email: p.email,
-        phone: p.phone,
-        address: "",
-        emergencyContact: "",
-        photoUrl: null,
-        employmentType: p.employmentType,
-        status: "ACTIVE",
-        startDate: p.startDate,
-        endDate: null,
-        gesRegistrationNo: null,
-        classTeacherOf: p.classTeacherOf || null,
-        subjectAssignments: p.subjectAssignments || [],
-        qualifications: [],
-        documents: [],
-      };
-      addTeacher(newTeacher);
-      addTeacherAuditLogEntry({
-        id: `al-${Date.now()}`,
-        teacherId: newTeacher.id,
-        action: `Account created (requested by ${req.requestedBy})`,
-        actor: headmaster.name,
-        timestamp: new Date().toISOString().split("T")[0],
-      });
-      setTempPassword(generateTempPassword());
-    } else if (req.type === "STUDENT") {
-      addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
-    } else if (req.type === "PARENT") {
-      addParent({ ...req.proposedData });
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+
+  const approve = async (req) => {
+    try {
+      if (req.type === "TEACHER") {
+        const p = req.proposedData;
+        const newTeacher = {
+          id: `t-${Date.now()}`,
+          staffId: nextStaffId(),
+          title: p.title,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          email: p.email,
+          phone: p.phone,
+          address: "",
+          emergencyContact: "",
+          photoUrl: null,
+          employmentType: p.employmentType,
+          status: "ACTIVE",
+          startDate: p.startDate,
+          endDate: null,
+          gesRegistrationNo: null,
+          classTeacherOf: p.classTeacherOf || null,
+          subjectAssignments: p.subjectAssignments || [],
+          qualifications: [],
+          documents: [],
+        };
+        addTeacher(newTeacher);
+        addTeacherAuditLogEntry({
+          id: `al-${Date.now()}`,
+          teacherId: newTeacher.id,
+          action: `Account created (requested by ${req.requestedBy})`,
+          actor: headmaster.name,
+          timestamp: new Date().toISOString().split("T")[0],
+        });
+        setTempPassword(issueTemporaryPassword("teacher", newTeacher.id));
+      } else if (req.type === "STUDENT") {
+        addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
+      } else if (req.type === "PARENT") {
+        addParent({ ...req.proposedData });
+      }
+      await finish(req, "APPROVED");
+    } catch (err) {
+      setError(err.message || "Couldn't approve that request.");
     }
-    finish(req, "APPROVED");
   };
 
-  const reject = (req) => finish(req, "REJECTED");
+  const reject = (req) => finish(req, "REJECTED").catch((err) => setError(err.message || "Couldn't reject that request."));
 
-  const finish = (req, decision) => {
-    const idx = pendingAccountRequests.findIndex((r) => r.id === req.id);
-    if (idx !== -1) pendingAccountRequests.splice(idx, 1);
+  const finish = async (req, decision) => {
+    if (decision === "APPROVED") await approveAccountRequest(req.id);
+    else await rejectAccountRequest(req.id);
     setResolved((prev) => [{ ...req, decision }, ...prev]);
-    forceRender((n) => n + 1);
   };
 
-  const visible = pendingAccountRequests.filter((r) => filter === "ALL" || r.type === filter);
+  const visible = accountRequests.filter((r) => filter === "ALL" || r.type === filter);
 
   return (
     <div>
@@ -95,6 +106,7 @@ const Approvals = () => {
           — expires in 72 hours. The teacher must set a new password on first login.
         </p>
       )}
+      {error && <p className="portal-notice">{error}</p>}
 
       <div className="admin-section-card">
         <div className="portal-toolbar" style={{ marginBottom: 0 }}>

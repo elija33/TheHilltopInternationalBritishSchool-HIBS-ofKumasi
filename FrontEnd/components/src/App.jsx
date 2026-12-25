@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import Footer from "./Footer/Footer";
 import AppRoutes from "./AppRoutes";
 import { getMainPageAnnouncements } from "./Home/announcementsUtils";
+import { subscribeToAnnouncements } from "./AdminPortal/announcementsStore";
 import hibsLogo from "../image/hibs_logo.jpg";
 import "./styles.css";
 import ApplicationModal from "./ApplicationModal";
@@ -11,8 +12,11 @@ import EnvironmentBanner from "./EnvironmentBanner";
 
 const App = () => {
   const [showModal, setShowModal] = useState(false);
+  const [, forceRender] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
 
   useEffect(() => {
     if (location.hash) {

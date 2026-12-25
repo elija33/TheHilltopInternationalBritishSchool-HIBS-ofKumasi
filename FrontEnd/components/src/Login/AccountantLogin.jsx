@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
-import { accountants } from "../AdminPortal/mockData";
+import { accountants, subscribeToAccountants } from "../AdminPortal/staffAccountsStore";
 import { setLoggedInAccountantId } from "../AccountantPortal/session";
 
 const AccountantLogin = () => {
-  // Recomputed each render so a newly granted accountant is reachable right away.
-  const activeAccountants = accountants.filter((a) => a.status === "ACTIVE");
+  const [, forceRender] = useState(0);
+  // accountants is already active-only (server-enforced) — subscribe so a
+  // revocation made elsewhere is reflected here without a manual refresh.
+  useEffect(() => subscribeToAccountants(() => forceRender((n) => n + 1)), []);
+  const activeAccountants = accountants;
 
   if (activeAccountants.length === 0) {
     return (

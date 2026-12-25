@@ -1,21 +1,22 @@
-import React, { useState } from "react";
-import { subjectPublishing as initialRows } from "./mockData";
+import React from "react";
+import { getPublishingStatusList } from "./publishingStatus";
 
+// Read-only — the real "published" flag families see is set by the
+// Headmaster's grade approval (gradeSubmissions.js), not by a toggle here.
+// This used to be its own disconnected switch that nothing downstream ever
+// read and that reset on every reload; it's now just an accurate window
+// into the real pipeline.
 const Publishing = () => {
-  const [rows, setRows] = useState(initialRows);
-
-  const toggle = (id) => {
-    setRows((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, published: !r.published } : r)),
-    );
-  };
+  const rows = getPublishingStatusList();
 
   return (
     <div className="admin-section-card">
-      <h2>Publish results by subject</h2>
+      <h2>Publishing status by subject</h2>
       <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginBottom: "1rem" }}>
-        Publishing is per subject, not whole-term — a subject only becomes visible to
-        its students and parents once you publish it here.
+        A subject becomes visible to its students and parents once a teacher submits
+        it and the Headmaster approves it — see Grade Submissions in the Headmaster
+        Portal. This view only reflects that real status; there's no separate publish
+        step here.
       </p>
       <div className="portal-table-wrap">
         <table className="portal-table">
@@ -24,7 +25,6 @@ const Publishing = () => {
               <th>Class</th>
               <th>Subject</th>
               <th>Status</th>
-              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -38,18 +38,8 @@ const Publishing = () => {
                       r.published ? "status-present" : "status-not_recorded"
                     }`}
                   >
-                    {r.published ? "Published" : "Not published"}
+                    {r.status}
                   </span>
-                  {!r.published && r.expected && (
-                    <span style={{ marginLeft: "0.5rem", fontSize: "0.78rem", color: "var(--muted)" }}>
-                      Expected {r.expected}
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <button className="portal-link-btn" onClick={() => toggle(r.id)}>
-                    {r.published ? "Unpublish" : "Publish"}
-                  </button>
                 </td>
               </tr>
             ))}

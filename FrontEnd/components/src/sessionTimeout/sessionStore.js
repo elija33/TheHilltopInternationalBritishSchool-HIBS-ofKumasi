@@ -15,7 +15,8 @@
 // free — every tab's 1-second check reads the same shared record — and the
 // spec's "revoke all of this account's other sessions" edge cases collapse
 // to a single revoke, since there is only ever one session for an account.
-import { subAdmins, accountants, headmasters } from "../AdminPortal/mockData";
+import { subAdmins, accountants } from "../AdminPortal/staffAccountsStore";
+import { headmasters } from "../AdminPortal/headmastersStore";
 import { teacherRecords } from "../AdminPortal/teacherData";
 import { IDLE_LIMITS_MS, ABSOLUTE_SESSION_MS, GRACE_MS } from "./config";
 

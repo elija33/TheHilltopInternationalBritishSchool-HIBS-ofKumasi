@@ -1,32 +1,42 @@
-import React, { useState } from "react";
-import { accountants } from "./mockData";
+import React, { useEffect, useState } from "react";
+import { accountantAccounts } from "./staffAccountsStore";
+
+const accountants = accountantAccounts.all;
 
 const Accountants = () => {
   const [, forceRender] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [added, setAdded] = useState(false);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => accountantAccounts.subscribeAll(() => forceRender((n) => n + 1)), []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email) return;
-    accountants.push({
-      id: `ac-${Date.now()}`,
-      name,
-      email,
-      status: "ACTIVE",
-      createdAt: new Date().toISOString().split("T")[0],
-    });
-    setName("");
-    setEmail("");
-    setAdded(true);
-    forceRender((n) => n + 1);
+    setError("");
+    try {
+      await accountantAccounts.create({ name, email });
+      setName("");
+      setEmail("");
+      setAdded(true);
+    } catch (err) {
+      setError(err.message || "Couldn't create that accountant. Please try again.");
+    }
   };
 
-  const toggleStatus = (id) => {
-    const a = accountants.find((acc) => acc.id === id);
-    a.status = a.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-    forceRender((n) => n + 1);
+  const toggleStatus = async (a) => {
+    setError("");
+    setBusyId(a.id);
+    try {
+      await accountantAccounts.toggleStatus(a.id, a.status === "ACTIVE" ? "INACTIVE" : "ACTIVE");
+    } catch (err) {
+      setError(err.message || "Couldn't update that account.");
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -63,6 +73,7 @@ const Accountants = () => {
             placeholder="name@hibs.edu.gh"
           />
         </div>
+        {error && <p className="portal-notice">{error}</p>}
         <button type="submit" className="portal-link-btn">
           Create accountant
         </button>
@@ -106,7 +117,8 @@ const Accountants = () => {
                         style={{
                           background: a.status === "ACTIVE" ? "#9a1c1c" : "#179636",
                         }}
-                        onClick={() => toggleStatus(a.id)}
+                        disabled={busyId === a.id}
+                        onClick={() => toggleStatus(a)}
                       >
                         {a.status === "ACTIVE" ? "Revoke access" : "Grant access"}
                       </button>

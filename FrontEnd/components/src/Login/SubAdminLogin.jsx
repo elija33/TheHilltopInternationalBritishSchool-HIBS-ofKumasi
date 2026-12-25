@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
-import { subAdmins } from "../AdminPortal/mockData";
+import { subAdmins, subscribeToSubAdmins } from "../AdminPortal/staffAccountsStore";
 import { setLoggedInSubAdminId } from "../SubAdminPortal/session";
 
 const SubAdminLogin = () => {
-  // Recomputed each render so a newly granted sub admin is reachable right away.
-  const activeSubAdmins = subAdmins.filter((sa) => sa.status === "ACTIVE");
+  const [, forceRender] = useState(0);
+  // subAdmins is already active-only (server-enforced) — subscribe so a
+  // revocation made elsewhere is reflected here without a manual refresh.
+  useEffect(() => subscribeToSubAdmins(() => forceRender((n) => n + 1)), []);
+  const activeSubAdmins = subAdmins;
 
   if (activeSubAdmins.length === 0) {
     return (

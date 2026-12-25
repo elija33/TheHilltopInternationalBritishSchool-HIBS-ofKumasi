@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { currentTerm, classRankingsEnabled, students } from "../AdminPortal/mockData";
+import { currentTerm, students } from "../AdminPortal/mockData";
+import { schoolSettings } from "../AdminPortal/settingsStore";
 import { getCurrentStudent } from "./useCurrentStudent";
 import { getStudentRecord } from "./studentRecords";
 import { computeTermMark } from "./gradeUtils";
@@ -110,7 +111,7 @@ const SubjectCard = ({ subject }) => {
 const Grades = () => {
   const student = getCurrentStudent();
   const record = getStudentRecord(student.name);
-  const [showRanking, setShowRanking] = useState(classRankingsEnabled);
+  const [showRanking, setShowRanking] = useState(schoolSettings.classRankingsEnabled);
 
   const classmates = students.filter((s) => s.class === student.class && s.status === "active");
   const ranked = classmates

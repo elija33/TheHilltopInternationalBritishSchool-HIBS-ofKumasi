@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { parents } from "../AdminPortal/mockData";
-import { pendingAccountRequests } from "../AdminPortal/approvals";
+import {
+  accountRequests,
+  submitAccountRequest,
+  cancelAccountRequest,
+  subscribeToAccountRequests,
+} from "../AdminPortal/accountRequestsStore";
 import { CLASS_LIST } from "../AdminPortal/teacherData";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
 
@@ -15,43 +20,48 @@ const Parents = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email) return;
     if (!childName.trim()) {
       setError("Enter the child's name — it's required to link the parent account.");
       return;
     }
-    setError("");
-    pendingAccountRequests.push({
-      id: `paq-${Date.now()}`,
-      type: "PARENT",
-      proposedData: {
-        name,
-        email,
-        phone,
-        childName,
-        childClass,
-        children: [childName],
-      },
-      requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
-      requestedAt: new Date().toISOString().split("T")[0],
-    });
-    setName("");
-    setEmail("");
-    setPhone("");
-    setChildName("");
-    setChildClass(CLASS_LIST[0]);
-    setSubmitted(true);
-    forceRender((n) => n + 1);
+    try {
+      await submitAccountRequest({
+        type: "PARENT",
+        proposedData: {
+          name,
+          email,
+          phone,
+          childName,
+          childClass,
+          children: [childName],
+        },
+        requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
+      });
+      setName("");
+      setEmail("");
+      setPhone("");
+      setChildName("");
+      setChildClass(CLASS_LIST[0]);
+      setSubmitted(true);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Couldn't submit that request.");
+    }
   };
 
-  const myPending = pendingAccountRequests.filter((r) => r.type === "PARENT");
+  const myPending = accountRequests.filter((r) => r.type === "PARENT");
 
-  const cancelRequest = (id) => {
-    const idx = pendingAccountRequests.findIndex((r) => r.id === id);
-    if (idx !== -1) pendingAccountRequests.splice(idx, 1);
-    forceRender((n) => n + 1);
+  const cancelRequest = async (id) => {
+    try {
+      await cancelAccountRequest(id);
+    } catch (err) {
+      setError(err.message || "Couldn't cancel that request.");
+    }
   };
 
   return (

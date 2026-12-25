@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { students, teachers, pendingCorrections, subjectPublishing } from "./mockData";
+import { students, teachers } from "./mockData";
+import { pendingCorrections } from "./gradeCorrectionsStore";
+import { getPublishingStatusList } from "./publishingStatus";
 import { IconPeople, IconGear, IconEdit, IconUpload } from "./icons";
 
 const Home = () => {
@@ -8,7 +10,7 @@ const Home = () => {
   // created elsewhere — e.g. the New Student wizard — are reflected as soon
   // as this page is visited.
   const activeStudents = students.filter((s) => s.status === "active").length;
-  const unpublished = subjectPublishing.filter((s) => !s.published).length;
+  const unpublished = getPublishingStatusList().filter((s) => !s.published).length;
 
   const STATS = [
     { label: "Active Students", value: activeStudents, color: "blue", Icon: IconPeople },

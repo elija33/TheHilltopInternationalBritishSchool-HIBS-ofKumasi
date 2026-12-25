@@ -5,11 +5,11 @@ import {
   SUBJECT_LIST,
   assignmentAvailability,
   nextStaffId,
-  generateTempPassword,
   addTeacher,
   addTeacherAuditLogEntry,
 } from "./teacherData";
-import { pendingAccountRequests } from "./approvals";
+import { submitAccountRequest } from "./accountRequestsStore";
+import { issueTemporaryPassword } from "../auth/credentialsStore";
 
 const EMPTY_SUBJECT_ROW = () => ({ subject: SUBJECT_LIST[0], classes: [] });
 
@@ -79,31 +79,33 @@ const AddTeacherWizard = ({ basePath = "/portal/admin", requiresApproval = false
     setStep(3);
   };
 
-  const createAccount = () => {
+  const createAccount = async () => {
     const classTeacherOfValue = isClassTeacher ? classTeacherOf : null;
     const subjectAssignmentsValue = isSubjectTeacher
       ? subjectRows.filter((r) => r.classes.length > 0)
       : [];
 
     if (requiresApproval) {
-      pendingAccountRequests.push({
-        id: `paq-${Date.now()}`,
-        type: "TEACHER",
-        proposedData: {
-          title,
-          firstName,
-          lastName,
-          email,
-          phone,
-          employmentType,
-          startDate,
-          classTeacherOf: classTeacherOfValue,
-          subjectAssignments: subjectAssignmentsValue,
-        },
-        requestedBy,
-        requestedAt: new Date().toISOString().split("T")[0],
-      });
-      setStep(4);
+      try {
+        await submitAccountRequest({
+          type: "TEACHER",
+          proposedData: {
+            title,
+            firstName,
+            lastName,
+            email,
+            phone,
+            employmentType,
+            startDate,
+            classTeacherOf: classTeacherOfValue,
+            subjectAssignments: subjectAssignmentsValue,
+          },
+          requestedBy,
+        });
+        setStep(4);
+      } catch (err) {
+        setError(err.message || "Couldn't submit that request.");
+      }
       return;
     }
 
@@ -138,7 +140,7 @@ const AddTeacherWizard = ({ basePath = "/portal/admin", requiresApproval = false
       timestamp: new Date().toISOString().split("T")[0],
     });
 
-    setTempPassword(generateTempPassword());
+    setTempPassword(issueTemporaryPassword("teacher", newTeacher.id));
     setStep(4);
   };
 

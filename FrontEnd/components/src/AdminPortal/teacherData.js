@@ -146,12 +146,3 @@ export const nextStaffId = () => {
   }, 0);
   return `HIBS-T-${String(max + 1).padStart(4, "0")}`;
 };
-
-const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
-export const generateTempPassword = () => {
-  let pwd = "";
-  for (let i = 0; i < 11; i++) {
-    pwd += CHARS[Math.floor(Math.random() * CHARS.length)];
-  }
-  return pwd;
-};

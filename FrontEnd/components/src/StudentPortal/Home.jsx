@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { currentTerm, announcements } from "../AdminPortal/mockData";
+import { currentTerm } from "../AdminPortal/mockData";
+import { announcements, subscribeToAnnouncements } from "../AdminPortal/announcementsStore";
 import { getCurrentStudent } from "./useCurrentStudent";
 import { getStudentRecord } from "./studentRecords";
 import { attendanceDaysForStudent } from "../TeacherPortal/attendanceStore";
@@ -8,6 +9,8 @@ import { computeAttendance } from "./attendanceUtils";
 import { computeTermMark } from "./gradeUtils";
 
 const Home = () => {
+  const [, forceRender] = useState(0);
+  useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
   const student = getCurrentStudent();
   const record = getStudentRecord(student.name);
 
