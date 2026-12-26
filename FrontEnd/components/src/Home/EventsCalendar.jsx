@@ -1,16 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { events, subscribeToEvents } from "../AdminPortal/eventsStore";
 
-const EVENTS = [
-  { day: "24", month: "Oct", title: "PTA General Meeting", meta: "Main Hall · 10:00 am" },
-  {
-    day: "31",
-    month: "Oct",
-    title: "Open Day for Prospective Parents",
-    meta: "Campus tours · 9:00 am – 1:00 pm",
-  },
-  { day: "07", month: "Nov", title: "Science Fair", meta: "Science Block · All day" },
-];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const ACCREDITATIONS = [
   "Cambridge Assessment",
@@ -20,48 +12,69 @@ const ACCREDITATIONS = [
   "BC Partner School",
 ];
 
-const EventsCalendar = () => (
-  <>
-    <section className="hp-events-section">
-      <div className="hp-container">
-        <div className="hp-events-header">
-          <div>
-            <p className="hp-section-eyebrow on-dark">Calendar</p>
-            <h2>Upcoming events</h2>
-          </div>
-          <Link to="/tours-and-open-days" className="hp-events-view-all">
-            Full calendar &rarr;
-          </Link>
-        </div>
+const EventsCalendar = () => {
+  const [, forceRender] = useState(0);
+  useEffect(() => subscribeToEvents(() => forceRender((n) => n + 1)), []);
 
-        <div className="hp-events-grid">
-          {EVENTS.map((e) => (
-            <div className="hp-event-card" key={e.title}>
-              <div className="hp-event-date">
-                <span className="day">{e.day}</span>
-                <span className="month">{e.month}</span>
-              </div>
-              <div>
-                <h3>{e.title}</h3>
-                <p>{e.meta}</p>
-              </div>
+  const today = new Date().toISOString().split("T")[0];
+  const upcoming = events
+    .filter((e) => e.eventDate >= today)
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+    .slice(0, 3);
+
+  return (
+    <>
+      <section className="hp-events-section">
+        <div className="hp-container">
+          <div className="hp-events-header">
+            <div>
+              <p className="hp-section-eyebrow on-dark">Calendar</p>
+              <h2>Upcoming events</h2>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+            <Link to="/calendar" className="hp-events-view-all">
+              Full calendar &rarr;
+            </Link>
+          </div>
 
-    <section className="hp-accreditation-strip">
-      <div className="hp-container">
-        <p>Accredited &amp; affiliated with</p>
-        <div className="hp-accreditation-badges">
-          {ACCREDITATIONS.map((a) => (
-            <span key={a}>{a}</span>
-          ))}
+          {upcoming.length === 0 ? (
+            <p style={{ color: "#fff" }}>No upcoming events are scheduled right now.</p>
+          ) : (
+            <div className="hp-events-grid">
+              {upcoming.map((e) => {
+                const d = new Date(`${e.eventDate}T00:00:00`);
+                return (
+                  <div className="hp-event-card" key={e.id}>
+                    <div className="hp-event-date">
+                      <span className="day">{String(d.getDate()).padStart(2, "0")}</span>
+                      <span className="month">{MONTHS[d.getMonth()]}</span>
+                    </div>
+                    <div>
+                      <h3>{e.title}</h3>
+                      <p>
+                        {e.location ? `${e.location} · ` : ""}
+                        {e.timeLabel}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
-    </section>
-  </>
-);
+      </section>
+
+      <section className="hp-accreditation-strip">
+        <div className="hp-container">
+          <p>Accredited &amp; affiliated with</p>
+          <div className="hp-accreditation-badges">
+            {ACCREDITATIONS.map((a) => (
+              <span key={a}>{a}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default EventsCalendar;

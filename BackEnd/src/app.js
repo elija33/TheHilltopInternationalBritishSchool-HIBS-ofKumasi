@@ -13,6 +13,7 @@ import { staffAccountsRouter } from "./routes/staffAccounts.js";
 import { headmastersRouter } from "./routes/headmasters.js";
 import { headmasterRequestsRouter } from "./routes/headmasterRequests.js";
 import { accountRequestsRouter } from "./routes/accountRequests.js";
+import { eventsRouter } from "./routes/events.js";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
 
@@ -41,6 +42,7 @@ app.use("/api/staff-accounts", staffAccountsRouter);
 app.use("/api/headmasters", headmastersRouter);
 app.use("/api/headmaster-requests", headmasterRequestsRouter);
 app.use("/api/account-requests", accountRequestsRouter);
+app.use("/api/events", eventsRouter);
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

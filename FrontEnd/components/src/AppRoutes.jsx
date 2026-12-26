@@ -71,6 +71,7 @@ import AdminSettings from "./AdminPortal/Settings";
 import AdminSubAdmins from "./AdminPortal/SubAdmins";
 import AdminAccountants from "./AdminPortal/Accountants";
 import AdminHeadmasterApprovals from "./AdminPortal/HeadmasterApprovals";
+import AdminEvents from "./AdminPortal/Events";
 import SubAdminLogin from "./Login/SubAdminLogin";
 import SubAdminPortalLayout from "./SubAdminPortal/SubAdminPortalLayout";
 import SubAdminHome from "./SubAdminPortal/Home";
@@ -79,6 +80,7 @@ import SubAdminStudents from "./SubAdminPortal/Students";
 import SubAdminParents from "./SubAdminPortal/Parents";
 import SubAdminClasses from "./SubAdminPortal/Classes";
 import SubAdminPhotos from "./SubAdminPortal/Photos";
+import SubAdminEvents from "./SubAdminPortal/Events";
 import SubAdminTeachingStaff from "./SubAdminPortal/TeachingStaff";
 import SubAdminBoardOfDirectors from "./SubAdminPortal/BoardOfDirectors";
 import SubAdminAdministrativeStaff from "./SubAdminPortal/AdministrativeStaff";
@@ -98,6 +100,7 @@ import AccountantHome from "./AccountantPortal/Home";
 import AccountantStudents from "./AccountantPortal/Students";
 import AccountantTuition from "./AccountantPortal/Tuition";
 import AccountantAnnouncements from "./AccountantPortal/Announcements";
+import FullCalendar from "./Home/FullCalendar";
 
 // All route definitions for the app, split out of App.jsx (which keeps the
 // site header, footer and application-modal chrome shared across every
@@ -109,6 +112,7 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/" element={<Body />} />
       <Route path="/news" element={<AllAnnouncements />} />
+      <Route path="/calendar" element={<FullCalendar />} />
 
       <Route path="/apply" element={<ApplyPage onClose={() => navigate("/")} />} />
       <Route path="/apply/account/:type" element={<ApplyAccount />} />
@@ -194,6 +198,7 @@ const AppRoutes = () => {
         <Route path="sub-admins" element={<AdminSubAdmins />} />
         <Route path="accountants" element={<AdminAccountants />} />
         <Route path="headmaster-approvals" element={<AdminHeadmasterApprovals />} />
+        <Route path="events" element={<AdminEvents />} />
       </Route>
 
       <Route path="/portal/subadmin" element={<SubAdminPortalLayout />}>
@@ -223,6 +228,7 @@ const AppRoutes = () => {
         />
         <Route path="announcements" element={<AdminAnnouncements />} />
         <Route path="photos" element={<SubAdminPhotos />} />
+        <Route path="events" element={<SubAdminEvents />} />
         <Route path="teaching-staff" element={<SubAdminTeachingStaff />} />
         <Route path="board-of-directors" element={<SubAdminBoardOfDirectors />} />
         <Route path="admin-staff" element={<SubAdminAdministrativeStaff />} />

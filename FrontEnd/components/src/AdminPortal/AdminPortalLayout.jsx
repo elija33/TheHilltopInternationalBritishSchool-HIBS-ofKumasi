@@ -32,6 +32,7 @@ const TABS = [
   { to: "sub-admins", label: "Sub Admin", Icon: IconShield },
   { to: "accountants", label: "Accountants", Icon: IconCash },
   { to: "headmaster-approvals", label: "Headmaster Approvals", Icon: IconStar },
+  { to: "events", label: "Events", Icon: IconStar },
   { to: "corrections", label: "Grade Corrections", Icon: IconEdit },
   { to: "publishing", label: "Publishing", Icon: IconUpload },
   { to: "announcements", label: "Announcements", Icon: IconMegaphone },

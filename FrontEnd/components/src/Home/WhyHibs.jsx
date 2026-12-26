@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { getApprovedPhotosForCard, subscribeToWhyHibsPhotos } from "../AdminPortal/whyHibsPhotos";
-import gradPhoto1 from "../../image/img-0866.jpg";
-import gradPhoto2 from "../../image/img-0111.jpg";
-import gradPhoto3 from "../../image/img-0084.jpg";
 
 const CARDS = [
   {
@@ -25,9 +22,7 @@ const CARDS = [
   },
   {
     key: "igcse",
-    // Shown only until an admin/sub admin uploads an approved replacement
-    // for this card through the dashboard.
-    fallbackPhotos: [gradPhoto1, gradPhoto2, gradPhoto3],
+    photo: "HIBS graduates in Cambridge IGCSE regalia",
     title: "Cambridge IGCSE",
     items: ["Internationally recognised", "Pathway to universities abroad", "British Council partner"],
   },
@@ -72,8 +67,6 @@ const WhyHibs = () => {
               <div className="hp-why-card" key={c.title}>
                 {approved.length > 0 ? (
                   <RotatingCardPhoto photos={approved} />
-                ) : c.fallbackPhotos ? (
-                  <RotatingCardPhoto photos={c.fallbackPhotos} />
                 ) : (
                   <div className="hp-photo-placeholder">PHOTO: {c.photo}</div>
                 )}
