@@ -1,20 +1,25 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { students, teachers } from "./mockData";
+import { students } from "./mockData";
+import { teacherRecords, subscribeToTeachers, fullName, roleBadges } from "./teacherData";
 import { pendingCorrections } from "./gradeCorrectionsStore";
 import { getPublishingStatusList } from "./publishingStatus";
 import { IconPeople, IconGear, IconEdit, IconUpload } from "./icons";
 
 const Home = () => {
+  const [, forceRender] = useState(0);
+  useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
+
   // Recomputed on every render (not cached at module scope) so students
   // created elsewhere — e.g. the New Student wizard — are reflected as soon
   // as this page is visited.
   const activeStudents = students.filter((s) => s.status === "active").length;
+  const activeTeachers = teacherRecords.filter((t) => t.status !== "INACTIVE");
   const unpublished = getPublishingStatusList().filter((s) => !s.published).length;
 
   const STATS = [
     { label: "Active Students", value: activeStudents, color: "blue", Icon: IconPeople },
-    { label: "Teaching Staff", value: teachers.length, color: "green", Icon: IconGear },
+    { label: "Teaching Staff", value: activeTeachers.length, color: "green", Icon: IconGear },
     {
       label: "Pending Grade Corrections",
       value: pendingCorrections.length,
@@ -60,24 +65,28 @@ const Home = () => {
 
       <div className="admin-section-card">
         <h2>Teaching staff</h2>
-        <div className="portal-table-wrap">
-          <table className="portal-table">
-            <thead>
-              <tr>
-                <th>Teacher</th>
-                <th>Subject</th>
-              </tr>
-            </thead>
-            <tbody>
-              {teachers.map((t) => (
-                <tr key={t.name}>
-                  <td>{t.name}</td>
-                  <td>{t.subject}</td>
+        {activeTeachers.length === 0 ? (
+          <p className="portal-empty">No teacher accounts yet.</p>
+        ) : (
+          <div className="portal-table-wrap">
+            <table className="portal-table">
+              <thead>
+                <tr>
+                  <th>Teacher</th>
+                  <th>Assignments</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {activeTeachers.map((t) => (
+                  <tr key={t.id}>
+                    <td>{fullName(t)}</td>
+                    <td>{roleBadges(t).join(", ") || "No assignments yet"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

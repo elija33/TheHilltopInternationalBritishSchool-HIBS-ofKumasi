@@ -14,6 +14,10 @@ import { headmastersRouter } from "./routes/headmasters.js";
 import { headmasterRequestsRouter } from "./routes/headmasterRequests.js";
 import { accountRequestsRouter } from "./routes/accountRequests.js";
 import { eventsRouter } from "./routes/events.js";
+import { teachersRouter } from "./routes/teachers.js";
+import { administrativeStaffRouter } from "./routes/administrativeStaff.js";
+import { salaryPaymentsRouter } from "./routes/salaryPayments.js";
+import { staffSalaryPaymentsRouter } from "./routes/staffSalaryPayments.js";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
 
@@ -43,6 +47,10 @@ app.use("/api/headmasters", headmastersRouter);
 app.use("/api/headmaster-requests", headmasterRequestsRouter);
 app.use("/api/account-requests", accountRequestsRouter);
 app.use("/api/events", eventsRouter);
+app.use("/api/teachers", teachersRouter);
+app.use("/api/administrative-staff", administrativeStaffRouter);
+app.use("/api/salary-payments", salaryPaymentsRouter);
+app.use("/api/staff-salary-payments", staffSalaryPaymentsRouter);
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

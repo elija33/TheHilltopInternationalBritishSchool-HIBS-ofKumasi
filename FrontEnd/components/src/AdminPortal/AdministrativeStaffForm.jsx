@@ -10,6 +10,7 @@ const EMPTY = {
   contactTopics: "",
   email: "",
   phone: "",
+  baseSalary: "",
 };
 
 // Shared by Admin and Sub Admin for both "add a staff member" and "propose
@@ -44,7 +45,7 @@ const AdministrativeStaffForm = ({ initial, submitLabel, onSubmit, onCancel }) =
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fields.name.trim()) {
       setError("Name is required.");
@@ -55,8 +56,9 @@ const AdministrativeStaffForm = ({ initial, submitLabel, onSubmit, onCancel }) =
       return;
     }
     setError("");
+    setBusy(true);
     try {
-      onSubmit({
+      await onSubmit({
         ...fields,
         position: fields.positionConfirmed ? fields.position.trim() : "",
         alsoTeaches: fields.alsoTeaches.trim(),
@@ -64,12 +66,15 @@ const AdministrativeStaffForm = ({ initial, submitLabel, onSubmit, onCancel }) =
         contactTopics: fields.contactTopics.trim(),
         email: fields.email.trim(),
         phone: fields.phone.trim(),
+        baseSalary: fields.baseSalary === "" ? null : Number(fields.baseSalary),
         photoDataUrl: preview,
       });
-    } catch {
-      setError("Couldn't save — that photo may be too large, even after compression.");
+    } catch (err) {
+      setBusy(false);
+      setError(err.message || "Couldn't save — that photo may be too large, even after compression.");
       return;
     }
+    setBusy(false);
     setDone(true);
     if (!initial) {
       setFields(EMPTY);
@@ -177,6 +182,25 @@ const AdministrativeStaffForm = ({ initial, submitLabel, onSubmit, onCancel }) =
           onChange={(e) => update("phone", e.target.value)}
           placeholder="+233 24 000 0000"
         />
+      </div>
+
+      <div className="portal-field">
+        <label htmlFor="staff-base-salary">
+          Base salary (GHS) <span style={{ fontWeight: 400, color: "var(--muted)" }}>(optional)</span>
+        </label>
+        <input
+          id="staff-base-salary"
+          type="number"
+          min="0"
+          step="0.01"
+          value={fields.baseSalary}
+          onChange={(e) => update("baseSalary", e.target.value)}
+          style={{ maxWidth: 180 }}
+        />
+        <p style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0.25rem 0 0" }}>
+          Used by the Accountant Portal to pre-fill this staff member&rsquo;s monthly payroll —
+          the accountant can still override it for a single month without changing this value.
+        </p>
       </div>
 
       <div className="portal-field">

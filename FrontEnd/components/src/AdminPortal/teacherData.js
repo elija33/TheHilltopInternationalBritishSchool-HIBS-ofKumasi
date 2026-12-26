@@ -1,7 +1,9 @@
-// Mock data for the Teacher Management module (spec v0.2). Roles are derived
-// from assignments, not a stored field — classTeacherOf and subjectAssignments
+// Teacher Management module (spec v0.2). Roles are derived from
+// assignments, not a stored field — classTeacherOf and subjectAssignments
 // are the source of truth, same as section 2 of the spec describes.
 import { students } from "./mockData";
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiPatch } from "../apiClient.js";
 
 export const CLASS_LIST = ["JHS 1A", "JHS 2A", "JHS 2B", "Primary 5"];
 export const SUBJECT_LIST = [
@@ -12,82 +14,39 @@ export const SUBJECT_LIST = [
   "French",
 ];
 
-// localStorage-backed (same reason as students/parents/administrativeStaff)
-// so a teacher created via the Add Teacher wizard — or approved from a Sub
-// Admin request — survives a reload and shows up on other tabs. No seed
-// data: the teacher list starts empty — every teacher comes from the
-// dashboard, not a hardcoded demo staff list.
-const TEACHERS_KEY = "hibs_teacher_records";
-const AUDIT_LOG_KEY = "hibs_teacher_audit_log";
+// Backend-backed (see /BackEnd's teacher/teacher_audit_log tables) so a
+// teacher created via the Add Teacher wizard — or approved from a Sub Admin
+// request — is visible from any device/browser, not just the one that
+// created it (e.g. the Accountant Portal's read-only Teachers table).
+const store = createRemoteListStore(() => apiGet("/api/teachers/all"));
+const auditStore = createRemoteListStore(() => apiGet("/api/teachers/audit-log"));
 
-const loadTeachers = () => {
-  try {
-    const raw = localStorage.getItem(TEACHERS_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
-};
-
-const loadAuditLog = () => {
-  try {
-    const raw = localStorage.getItem(AUDIT_LOG_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
-};
-
-export const teacherRecords = loadTeachers();
-export const teacherAuditLog = loadAuditLog();
-
-const persistTeachers = () => {
-  try {
-    localStorage.setItem(TEACHERS_KEY, JSON.stringify(teacherRecords));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
-};
-
-const persistAuditLog = () => {
-  try {
-    localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(teacherAuditLog));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
-};
-
-export const addTeacher = (teacher) => {
-  teacherRecords.push(teacher);
-  persistTeachers();
-};
-
-export const updateTeacher = (id, patch) => {
-  const t = teacherRecords.find((x) => x.id === id);
-  if (t) Object.assign(t, patch);
-  persistTeachers();
-};
-
-export const addTeacherAuditLogEntry = (entry) => {
-  teacherAuditLog.push(entry);
-  persistAuditLog();
-};
+export const teacherRecords = store.items;
+export const teacherAuditLog = auditStore.items;
 
 export const subscribeToTeachers = (callback) => {
-  const handler = (e) => {
-    if (e.key !== TEACHERS_KEY && e.key !== AUDIT_LOG_KEY) return;
-    const nextTeachers = loadTeachers();
-    teacherRecords.length = 0;
-    teacherRecords.push(...nextTeachers);
-    const nextLog = loadAuditLog();
-    teacherAuditLog.length = 0;
-    teacherAuditLog.push(...nextLog);
-    callback();
+  const unsubRecords = store.subscribe(callback);
+  const unsubAudit = auditStore.subscribe(callback);
+  return () => {
+    unsubRecords();
+    unsubAudit();
   };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
+};
+
+export const addTeacher = async (teacher) => {
+  const created = await apiPost("/api/teachers", teacher);
+  await store.hydrate();
+  return created;
+};
+
+export const updateTeacher = async (id, patch) => {
+  await apiPatch(`/api/teachers/${id}`, patch);
+  await store.hydrate();
+};
+
+export const addTeacherAuditLogEntry = async (entry) => {
+  await apiPost("/api/teachers/audit-log", entry);
+  await auditStore.hydrate();
 };
 
 // Recomputed on every call (not a cached module-level object) so a student

@@ -98,14 +98,6 @@ export const generateStudentId = (existingStudents = students) => {
   throw new Error("Couldn't generate a unique student ID — please try again.");
 };
 
-export const teachers = [
-  { name: "Mr. Kwabena Owusu", subject: "Mathematics", email: "k.owusu@hibs.edu.gh" },
-  { name: "Mrs. Adjoa Mensah", subject: "English Language", email: "a.mensah@hibs.edu.gh" },
-  { name: "Mr. Yaw Boateng", subject: "Integrated Science", email: "y.boateng@hibs.edu.gh" },
-  { name: "Ms. Efua Asante", subject: "Social Studies", email: "e.asante@hibs.edu.gh" },
-  { name: "Mme. Akosua Darko", subject: "French", email: "a.darko@hibs.edu.gh" },
-];
-
 // localStorage-backed (same reason as students above) so a parent added
 // here is still there after a reload and shows up on other tabs. No seed
 // data — every parent comes from the form on this page, linked to real

@@ -110,7 +110,6 @@ const AddTeacherWizard = ({ basePath = "/portal/admin", requiresApproval = false
     }
 
     const newTeacher = {
-      id: `t-${Date.now()}`,
       staffId,
       title,
       firstName,
@@ -131,17 +130,18 @@ const AddTeacherWizard = ({ basePath = "/portal/admin", requiresApproval = false
       documents: [],
     };
 
-    addTeacher(newTeacher);
-    addTeacherAuditLogEntry({
-      id: `al-${Date.now()}`,
-      teacherId: newTeacher.id,
-      action: "Account created",
-      actor: "School Office",
-      timestamp: new Date().toISOString().split("T")[0],
-    });
-
-    setTempPassword(issueTemporaryPassword("teacher", newTeacher.id));
-    setStep(4);
+    try {
+      const created = await addTeacher(newTeacher);
+      await addTeacherAuditLogEntry({
+        teacherId: created.id,
+        action: "Account created",
+        actor: "School Office",
+      });
+      setTempPassword(issueTemporaryPassword("teacher", created.id));
+      setStep(4);
+    } catch (err) {
+      setError(err.message || "Couldn't create that account.");
+    }
   };
 
   const handleCopy = async () => {

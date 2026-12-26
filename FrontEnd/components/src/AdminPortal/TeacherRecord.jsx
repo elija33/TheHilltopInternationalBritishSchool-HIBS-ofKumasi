@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
   teacherRecords,
@@ -9,6 +9,7 @@ import {
   assignmentAvailability,
   updateTeacher,
   addTeacherAuditLogEntry,
+  subscribeToTeachers,
 } from "./teacherData";
 import { issueTemporaryPassword } from "../auth/credentialsStore";
 
@@ -34,6 +35,20 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
   const [deactivateWarning, setDeactivateWarning] = useState(null);
   const [assignmentsSaved, setAssignmentsSaved] = useState(false);
   const [assignmentsError, setAssignmentsError] = useState(null);
+  const [editingSalary, setEditingSalary] = useState(false);
+  const [salaryDraft, setSalaryDraft] = useState(original?.baseSalary ?? "");
+
+  // The store hydrates asynchronously, so a direct page load/refresh can
+  // reach this component before teacherRecords has any data yet — fill in
+  // `teacher` once it arrives, but only if nothing has loaded already (never
+  // clobber an in-progress local edit with a later poll).
+  useEffect(
+    () =>
+      subscribeToTeachers(() => {
+        setTeacher((prev) => prev || teacherRecords.find((t) => t.id === id));
+      }),
+    [id],
+  );
 
   if (!teacher) {
     return (
@@ -46,11 +61,9 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
 
   const addLog = (action) => {
     addTeacherAuditLogEntry({
-      id: `al-${Date.now()}`,
       teacherId: teacher.id,
       action,
       actor: "School Office",
-      timestamp: new Date().toISOString().split("T")[0],
     });
   };
 
@@ -61,9 +74,9 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
 
   const persistTeacher = (patch) => updateTeacher(teacher.id, patch);
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    persistTeacher({
+    await persistTeacher({
       email: teacher.email,
       phone: teacher.phone,
       address: teacher.address,
@@ -73,10 +86,10 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
     addLog("Profile details updated");
   };
 
-  const handleChangeStatus = (e) => {
+  const handleChangeStatus = async (e) => {
     e.preventDefault();
     const previous = teacher.status;
-    persistTeacher({ status: statusDraft });
+    await persistTeacher({ status: statusDraft });
     update("status", statusDraft);
     setChangingStatus(false);
     addLog(`Status changed from ${STATUS_LABEL[previous]} to ${STATUS_LABEL[statusDraft]}`);
@@ -87,7 +100,7 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
     addLog("Password reset — new temporary password issued");
   };
 
-  const handleDeactivate = () => {
+  const handleDeactivate = async () => {
     const hasAssignments = teacher.classTeacherOf || teacher.subjectAssignments.length > 0;
     if (hasAssignments) {
       setDeactivateWarning(
@@ -99,10 +112,19 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       return;
     }
     const endDate = new Date().toISOString().split("T")[0];
-    updateTeacher(teacher.id, { status: "INACTIVE", endDate });
+    await updateTeacher(teacher.id, { status: "INACTIVE", endDate });
     setTeacher((prev) => ({ ...prev, status: "INACTIVE", endDate }));
     setDeactivateWarning(null);
     addLog("Status changed to Inactive (deactivated)");
+  };
+
+  const handleSaveSalary = async (e) => {
+    e.preventDefault();
+    const value = Number(salaryDraft);
+    await persistTeacher({ baseSalary: Number.isFinite(value) ? value : null });
+    update("baseSalary", Number.isFinite(value) ? value : null);
+    setEditingSalary(false);
+    addLog("Base salary updated");
   };
 
   const availability = assignmentAvailability(teacher.id);
@@ -113,7 +135,7 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
     setAssignmentsError(null);
   };
 
-  const handleSaveAssignments = () => {
+  const handleSaveAssignments = async () => {
     // A subject row with no class selected is meaningless — it won't show
     // up anywhere (not on this list, not on the teacher's own portal), so
     // block the save instead of silently persisting a dangling row.
@@ -126,7 +148,7 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
       return;
     }
     setAssignmentsError(null);
-    persistTeacher({
+    await persistTeacher({
       classTeacherOf: teacher.classTeacherOf,
       subjectAssignments: teacher.subjectAssignments,
     });
@@ -324,6 +346,60 @@ const TeacherRecord = ({ basePath = "/portal/admin" }) => {
           )}
           <p>
             <strong>GES registration no.:</strong> {teacher.gesRegistrationNo || "—"}
+          </p>
+
+          {editingSalary ? (
+            <form
+              onSubmit={handleSaveSalary}
+              style={{ display: "flex", gap: "0.6rem", alignItems: "center", marginTop: "0.5rem" }}
+            >
+              <div className="portal-field" style={{ marginBottom: 0 }}>
+                <label htmlFor="teacher-base-salary">Base salary (GHS/month)</label>
+                <input
+                  id="teacher-base-salary"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={salaryDraft}
+                  onChange={(e) => setSalaryDraft(e.target.value)}
+                  style={{ maxWidth: 180 }}
+                />
+              </div>
+              <button type="submit" className="portal-link-btn">
+                Save
+              </button>
+              <button
+                type="button"
+                className="portal-link-btn"
+                style={{ background: "#6b7280" }}
+                onClick={() => {
+                  setSalaryDraft(teacher.baseSalary ?? "");
+                  setEditingSalary(false);
+                }}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <p>
+              <strong>Base salary:</strong>{" "}
+              {teacher.baseSalary != null ? `₵${Number(teacher.baseSalary).toLocaleString()}/month` : "Not set"}{" "}
+              <button
+                className="portal-link-btn"
+                style={{ marginLeft: "0.5rem" }}
+                onClick={() => {
+                  setSalaryDraft(teacher.baseSalary ?? "");
+                  setEditingSalary(true);
+                }}
+              >
+                {teacher.baseSalary != null ? "Edit" : "Set"}
+              </button>
+            </p>
+          )}
+          <p style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
+            Used by the Accountant Portal to pre-fill this teacher&rsquo;s monthly payroll —
+            the accountant can still override it for a single month without changing this
+            value.
           </p>
         </div>
       )}

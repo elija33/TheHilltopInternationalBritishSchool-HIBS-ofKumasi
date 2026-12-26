@@ -48,7 +48,6 @@ const Approvals = () => {
       if (req.type === "TEACHER") {
         const p = req.proposedData;
         const newTeacher = {
-          id: `t-${Date.now()}`,
           staffId: nextStaffId(),
           title: p.title,
           firstName: p.firstName,
@@ -68,15 +67,13 @@ const Approvals = () => {
           qualifications: [],
           documents: [],
         };
-        addTeacher(newTeacher);
-        addTeacherAuditLogEntry({
-          id: `al-${Date.now()}`,
-          teacherId: newTeacher.id,
+        const created = await addTeacher(newTeacher);
+        await addTeacherAuditLogEntry({
+          teacherId: created.id,
           action: `Account created (requested by ${req.requestedBy})`,
           actor: headmaster.name,
-          timestamp: new Date().toISOString().split("T")[0],
         });
-        setTempPassword(issueTemporaryPassword("teacher", newTeacher.id));
+        setTempPassword(issueTemporaryPassword("teacher", created.id));
       } else if (req.type === "STUDENT") {
         addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
       } else if (req.type === "PARENT") {

@@ -8,7 +8,6 @@ import hibsLogo from "../image/hibs_logo.jpg";
 import "./styles.css";
 import ApplicationModal from "./ApplicationModal";
 import { getPageTitle } from "./pageTitle";
-import EnvironmentBanner from "./EnvironmentBanner";
 
 const App = () => {
   const [showModal, setShowModal] = useState(false);
@@ -43,7 +42,6 @@ const App = () => {
 
   return (
     <div className="app-shell">
-      <EnvironmentBanner />
       <header className="site-header">
         <div className="hp-utility-bar">
           <div className="hp-container">
@@ -55,7 +53,6 @@ const App = () => {
               <Link to="/news">News</Link>
               <Link to="/login/student">Students</Link>
               <Link to="/alumni">Alumni</Link>
-              <Link to="/login/parent">Parents</Link>
               <Link to="/igcse">IGCSE</Link>
               <div className="hp-portal-login">
                 <button type="button">Portal Login &rarr;</button>

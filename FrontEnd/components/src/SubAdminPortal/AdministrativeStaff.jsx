@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   administrativeStaff,
   administrativeStaffSubmissions,
@@ -6,6 +6,7 @@ import {
   proposeEdit,
   proposeDelete,
   cancelSubmission,
+  subscribeToAdministrativeStaff,
 } from "../AdminPortal/administrativeStaffDirectory";
 import AdministrativeStaffForm from "../AdminPortal/AdministrativeStaffForm";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -18,18 +19,26 @@ const AdministrativeStaffSubAdmin = () => {
   const [, forceRender] = useState(0);
   const [editingId, setEditingId] = useState(null);
 
+  useEffect(() => subscribeToAdministrativeStaff(() => forceRender((n) => n + 1)), []);
+
   const myPending = administrativeStaffSubmissions.filter(
     (s) => s.status === "PENDING" && s.requestedBy === requesterName,
   );
 
-  const cancel = (id) => {
-    cancelSubmission(id);
-    forceRender((n) => n + 1);
+  const cancel = async (id) => {
+    try {
+      await cancelSubmission(id);
+    } finally {
+      forceRender((n) => n + 1);
+    }
   };
 
-  const deleteMember = (id) => {
-    proposeDelete(id, requesterName);
-    forceRender((n) => n + 1);
+  const deleteMember = async (id) => {
+    try {
+      await proposeDelete(id, requesterName);
+    } finally {
+      forceRender((n) => n + 1);
+    }
   };
 
   const pendingTargetIds = new Set(
@@ -42,8 +51,8 @@ const AdministrativeStaffSubAdmin = () => {
     <div>
       <AdministrativeStaffForm
         submitLabel="Submit for approval"
-        onSubmit={(data) => {
-          proposeCreate(data, requesterName);
+        onSubmit={async (data) => {
+          await proposeCreate(data, requesterName);
           forceRender((n) => n + 1);
         }}
       />
@@ -94,8 +103,8 @@ const AdministrativeStaffSubAdmin = () => {
                 initial={m}
                 submitLabel="Submit edit for approval"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  proposeEdit(m.id, data, requesterName);
+                onSubmit={async (data) => {
+                  await proposeEdit(m.id, data, requesterName);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}
