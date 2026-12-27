@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { rosterForClass, fullName } from "../AdminPortal/teacherData";
 import { currentTerm } from "../AdminPortal/mockData";
-import { gradeSubmissions, nextSubmissionId, addGradeSubmission } from "../AdminPortal/gradeSubmissions";
+import { gradeSubmissions, addGradeSubmission, subscribeToGradeSubmissions } from "../AdminPortal/gradeSubmissions";
 
 // Generic assessment template — this demo has no per-subject assessment
 // calendar, so every subject+class pair gets the same placeholder to grade.
@@ -30,6 +30,8 @@ const Grades = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToGradeSubmissions(() => forceRender((n) => n + 1)), []);
 
   if (pairs.length === 0) {
     return (
@@ -64,7 +66,7 @@ const Grades = () => {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -81,37 +83,34 @@ const Grades = () => {
       }
     }
 
-    addGradeSubmission({
-      id: nextSubmissionId(),
-      class: current.class,
-      subject: current.subject,
-      term: currentTerm.label,
-      teacherId: teacher.id,
-      teacherName: fullName(teacher),
-      submittedAt: new Date().toISOString().split("T")[0],
-      status: "PENDING",
-      decidedBy: null,
-      decidedAt: null,
-      rejectionNote: null,
-      entries: roster.map((name) => {
-        const entry = entries[name] || { status: "SCORED", value: "" };
-        return {
-          studentName: name,
-          assessments: [
-            {
-              name: ASSESSMENT.name,
-              weight: ASSESSMENT.weight,
-              max: ASSESSMENT.max,
-              value: entry.status === "SCORED" ? Number(entry.value) : null,
-              status: entry.status,
-            },
-          ],
-        };
-      }),
-    });
-
-    setSubmitted(true);
-    forceRender((n) => n + 1);
+    try {
+      await addGradeSubmission({
+        class: current.class,
+        subject: current.subject,
+        term: currentTerm.label,
+        teacherId: teacher.id,
+        teacherName: fullName(teacher),
+        entries: roster.map((name) => {
+          const entry = entries[name] || { status: "SCORED", value: "" };
+          return {
+            studentName: name,
+            assessments: [
+              {
+                name: ASSESSMENT.name,
+                weight: ASSESSMENT.weight,
+                max: ASSESSMENT.max,
+                value: entry.status === "SCORED" ? Number(entry.value) : null,
+                status: entry.status,
+              },
+            ],
+          };
+        }),
+      });
+      setSubmitted(true);
+      forceRender((n) => n + 1);
+    } catch {
+      setError("Couldn't submit — try again.");
+    }
   };
 
   return (

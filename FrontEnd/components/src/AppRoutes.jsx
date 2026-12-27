@@ -43,6 +43,7 @@ import TeacherMyClasses from "./TeacherPortal/MyClasses";
 import TeacherAttendance from "./TeacherPortal/Attendance";
 import TeacherGrades from "./TeacherPortal/Grades";
 import TeacherSyllabus from "./TeacherPortal/Syllabus";
+import TeacherPayroll from "./TeacherPortal/Payroll";
 import TeacherSetPassword from "./TeacherPortal/SetPassword";
 import AdminLogin from "./Login/AdminLogin";
 import AdminPortalLayout from "./AdminPortal/AdminPortalLayout";
@@ -98,6 +99,10 @@ import AccountantLogin from "./Login/AccountantLogin";
 import AccountantPortalLayout from "./AccountantPortal/AccountantPortalLayout";
 import AccountantHome from "./AccountantPortal/Home";
 import AccountantStudents from "./AccountantPortal/Students";
+import AccountantTeachers from "./AccountantPortal/Teachers";
+import AccountantTeacherPayroll from "./AccountantPortal/TeacherPayroll";
+import AccountantStaff from "./AccountantPortal/Staff";
+import AccountantStaffPayroll from "./AccountantPortal/StaffPayroll";
 import AccountantTuition from "./AccountantPortal/Tuition";
 import AccountantAnnouncements from "./AccountantPortal/Announcements";
 import FullCalendar from "./Home/FullCalendar";
@@ -167,6 +172,7 @@ const AppRoutes = () => {
         <Route path="attendance" element={<TeacherAttendance />} />
         <Route path="grades" element={<TeacherGrades />} />
         <Route path="syllabus" element={<TeacherSyllabus />} />
+        <Route path="payroll" element={<TeacherPayroll />} />
       </Route>
 
       <Route path="/portal/teacher/set-password" element={<TeacherSetPassword />} />
@@ -250,6 +256,10 @@ const AppRoutes = () => {
         <Route index element={<AccountantHome />} />
         <Route path="home" element={<AccountantHome />} />
         <Route path="students" element={<AccountantStudents />} />
+        <Route path="teachers" element={<AccountantTeachers />} />
+        <Route path="teachers/:id" element={<AccountantTeacherPayroll />} />
+        <Route path="staff" element={<AccountantStaff />} />
+        <Route path="staff/:id" element={<AccountantStaffPayroll />} />
         <Route path="tuition" element={<AccountantTuition />} />
         <Route path="announcements" element={<AccountantAnnouncements />} />
       </Route>

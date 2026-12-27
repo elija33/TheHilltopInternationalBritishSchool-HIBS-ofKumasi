@@ -9,17 +9,17 @@ const GradeCorrections = () => {
 
   useEffect(() => subscribeToGradeCorrections(() => forceRender((n) => n + 1)), []);
 
-  const approve = (c) => {
+  const approve = async (c) => {
     try {
-      resolveCorrection(c, admin.name);
+      await resolveCorrection(c.id, admin.name);
       setResolved((prev) => [{ ...c, decision: "APPROVED" }, ...prev]);
     } catch (err) {
       setError(err.message || "Couldn't apply that correction.");
     }
   };
 
-  const reject = (c) => {
-    rejectCorrection(c);
+  const reject = async (c) => {
+    await rejectCorrection(c.id);
     setResolved((prev) => [{ ...c, decision: "REJECTED" }, ...prev]);
   };
 

@@ -4,60 +4,30 @@
 // Parent Portal, per "the accountant should be able to post an announcement
 // to the parents page only."
 //
-// localStorage-backed for the same reason as tuitionStore.js: the
-// accountant posts from one browser tab and the parent reads it from
-// another.
+// Backend-backed (see /BackEnd's parent_announcement table) for the same
+// cross-device reason as tuitionStore.js: the accountant posts from one
+// browser tab and the parent reads it from another.
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiPatch, apiDelete } from "../apiClient.js";
 
-const STORAGE_KEY = "hibs_accountant_parent_announcements";
+const store = createRemoteListStore(() => apiGet("/api/parent-announcements"));
 
-const load = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
+export const parentAnnouncements = store.items;
+
+export const addParentAnnouncement = async (announcement) => {
+  const created = await apiPost("/api/parent-announcements", announcement);
+  await store.hydrate();
+  return created;
 };
 
-export const parentAnnouncements = load();
-
-const persist = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(parentAnnouncements));
-  } catch {
-    // If storage is unavailable, changes just won't survive a refresh or
-    // reach another tab — the in-memory list still works for this tab.
-  }
+export const updateParentAnnouncement = async (id, updates) => {
+  await apiPatch(`/api/parent-announcements/${id}`, updates);
+  await store.hydrate();
 };
 
-export const nextParentAnnouncementId = () => `pann-${Date.now()}`;
-
-export const addParentAnnouncement = (announcement) => {
-  parentAnnouncements.unshift(announcement);
-  persist();
+export const deleteParentAnnouncement = async (id) => {
+  await apiDelete(`/api/parent-announcements/${id}`);
+  await store.hydrate();
 };
 
-export const updateParentAnnouncement = (id, updates) => {
-  const announcement = parentAnnouncements.find((a) => a.id === id);
-  if (announcement) Object.assign(announcement, updates);
-  persist();
-};
-
-export const deleteParentAnnouncement = (id) => {
-  const idx = parentAnnouncements.findIndex((a) => a.id === id);
-  if (idx !== -1) parentAnnouncements.splice(idx, 1);
-  persist();
-};
-
-export const subscribeToParentAnnouncements = (callback) => {
-  const handler = (e) => {
-    if (e.key !== STORAGE_KEY) return;
-    const next = load();
-    parentAnnouncements.length = 0;
-    parentAnnouncements.push(...next);
-    callback();
-  };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
-};
+export const subscribeToParentAnnouncements = (callback) => store.subscribe(callback);

@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { students, parents, currentTerm, subscribeToStudents } from "../AdminPortal/mockData";
+import { students, parents, currentTerm, subscribeToStudents, subscribeToParents } from "../AdminPortal/mockData";
 import { getCurrentAccountant } from "./useCurrentAccountant";
 import { tuitionRecords, subscribeToTuitionRecords } from "./tuitionStore";
 import {
   paymentRecords,
-  nextPaymentId,
   addPaymentRecord,
   deletePaymentRecord,
   subscribeToPaymentRecords,
@@ -42,6 +41,7 @@ const Students = () => {
   useEffect(() => subscribeToTuitionRecords(() => forceRender((n) => n + 1)), []);
   useEffect(() => subscribeToPaymentRecords(() => forceRender((n) => n + 1)), []);
   useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToParents(() => forceRender((n) => n + 1)), []);
 
   // Recomputed on every render (not cached at module scope) so students
   // created elsewhere — e.g. the Admin Portal's New Student wizard — show up
@@ -84,15 +84,14 @@ const Students = () => {
     return { charge, amountOfTerm, payments, amountPaid, due };
   };
 
-  const recordPayment = (student) => {
+  const recordPayment = async (student) => {
     setPaymentError("");
     const amount = Number(paymentAmount);
     if (!paymentAmount || !(amount > 0)) {
       setPaymentError("Enter an amount greater than 0.");
       return;
     }
-    addPaymentRecord({
-      id: nextPaymentId(),
+    await addPaymentRecord({
       studentName: student.name,
       term,
       amount,
@@ -299,8 +298,8 @@ const Students = () => {
                                           padding: "0.2rem 0.55rem",
                                           fontSize: "0.72rem",
                                         }}
-                                        onClick={() => {
-                                          deletePaymentRecord(p.id);
+                                        onClick={async () => {
+                                          await deletePaymentRecord(p.id);
                                           forceRender((n) => n + 1);
                                         }}
                                       >

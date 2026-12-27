@@ -52,10 +52,10 @@ const Parents = () => {
   const activeStudents = students.filter((s) => s.status === "active");
   const displayParents = buildDisplayParents(parents, activeStudents);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email) return;
-    addParent({ name, email, phone, children: childNames });
+    await addParent({ name, email, phone, children: childNames });
     setName("");
     setEmail("");
     setPhone("");

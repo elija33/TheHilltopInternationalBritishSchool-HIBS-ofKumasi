@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { gradeSubmissions, approveSubmission, rejectSubmission } from "../AdminPortal/gradeSubmissions";
+import {
+  gradeSubmissions,
+  approveSubmission,
+  rejectSubmission,
+  subscribeToGradeSubmissions,
+} from "../AdminPortal/gradeSubmissions";
 
 const statusBadge = (status) => {
   const map = { SCORED: "status-scored", ABSENT: "status-absent", NOT_ASSESSED: "status-not_assessed" };
@@ -17,6 +22,8 @@ const Grades = () => {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
+
+  useEffect(() => subscribeToGradeSubmissions(() => forceRender((n) => n + 1)), []);
 
   // Scoped strictly to classes this headmaster oversees — a submission for
   // any other class must never appear here, even in the resolved history.
@@ -40,18 +47,18 @@ const Grades = () => {
     );
   }
 
-  const approve = (submission) => {
-    approveSubmission(submission, headmaster.name);
+  const approve = async (submission) => {
+    await approveSubmission(submission.id, headmaster.name);
     forceRender((n) => n + 1);
   };
 
-  const reject = (submission) => {
+  const reject = async (submission) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the teacher why you're sending this back before confirming.");
       return;
     }
-    rejectSubmission(submission, headmaster.name, note);
+    await rejectSubmission(submission.id, headmaster.name, note);
     setRejectingId(null);
     setRejectNote("");
     setRejectError("");

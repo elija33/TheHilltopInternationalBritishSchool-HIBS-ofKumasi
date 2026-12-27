@@ -23,7 +23,7 @@ const BoardingChecklistItemForm = ({ initial, submitLabel, onSubmit, onCancel })
 
   const update = (key, value) => setFields((f) => ({ ...f, [key]: value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fields.label.trim()) {
       setError("Item name is required.");
@@ -38,13 +38,17 @@ const BoardingChecklistItemForm = ({ initial, submitLabel, onSubmit, onCancel })
       .split(",")
       .map((c) => c.trim())
       .filter(Boolean);
-    onSubmit({
-      label: fields.label.trim(),
-      qty: fields.qty ? Number(fields.qty) : undefined,
-      note: fields.note.trim() || undefined,
-      colors: colors.length > 0 ? colors : undefined,
-      buyAtSchool: fields.buyAtSchool || undefined,
-    });
+    try {
+      await onSubmit({
+        label: fields.label.trim(),
+        qty: fields.qty ? Number(fields.qty) : undefined,
+        note: fields.note.trim() || undefined,
+        colors: colors.length > 0 ? colors : undefined,
+        buyAtSchool: fields.buyAtSchool || undefined,
+      });
+    } catch {
+      setError("Couldn't save — try again.");
+    }
   };
 
   return (

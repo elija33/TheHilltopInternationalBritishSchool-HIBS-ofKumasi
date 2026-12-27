@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { getPublishingStatusList } from "./publishingStatus";
+import { subscribeToGradeSubmissions } from "./gradeSubmissions";
 
 // Read-only — the real "published" flag families see is set by the
 // Headmaster's grade approval (gradeSubmissions.js), not by a toggle here.
@@ -7,6 +8,10 @@ import { getPublishingStatusList } from "./publishingStatus";
 // read and that reset on every reload; it's now just an accurate window
 // into the real pipeline.
 const Publishing = () => {
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToGradeSubmissions(() => forceRender((n) => n + 1)), []);
+
   const rows = getPublishingStatusList();
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   boardMembers,
   boardSubmissions,
@@ -7,6 +7,7 @@ import {
   proposeEdit,
   proposeDelete,
   cancelSubmission,
+  subscribeToBoardMembers,
 } from "../AdminPortal/boardMembers";
 import BoardMemberCardForm from "../AdminPortal/BoardMemberCardForm";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -19,17 +20,19 @@ const BoardOfDirectors = () => {
   const [, forceRender] = useState(0);
   const [editingId, setEditingId] = useState(null);
 
+  useEffect(() => subscribeToBoardMembers(() => forceRender((n) => n + 1)), []);
+
   const myPending = boardSubmissions.filter(
     (s) => s.status === "PENDING" && s.requestedBy === requesterName,
   );
 
-  const cancel = (id) => {
-    cancelSubmission(id);
+  const cancel = async (id) => {
+    await cancelSubmission(id);
     forceRender((n) => n + 1);
   };
 
-  const deleteMember = (id) => {
-    proposeDelete(id, requesterName);
+  const deleteMember = async (id) => {
+    await proposeDelete(id, requesterName);
     forceRender((n) => n + 1);
   };
 
@@ -43,8 +46,8 @@ const BoardOfDirectors = () => {
     <div>
       <BoardMemberCardForm
         submitLabel="Submit for approval"
-        onSubmit={(data) => {
-          proposeCreate(data, requesterName);
+        onSubmit={async (data) => {
+          await proposeCreate(data, requesterName);
           forceRender((n) => n + 1);
         }}
       />
@@ -95,8 +98,8 @@ const BoardOfDirectors = () => {
                 initial={c}
                 submitLabel="Submit edit for approval"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  proposeEdit(c.id, data, requesterName);
+                onSubmit={async (data) => {
+                  await proposeEdit(c.id, data, requesterName);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

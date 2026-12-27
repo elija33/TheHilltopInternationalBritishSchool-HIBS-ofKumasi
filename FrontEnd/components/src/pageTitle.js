@@ -56,6 +56,7 @@ const TEACHER_TAB_LABELS = {
   attendance: "Attendance",
   grades: "Grades",
   syllabus: "Syllabus",
+  payroll: "Payroll",
   "set-password": "Set Password",
 };
 
@@ -95,6 +96,15 @@ const HEADMASTER_TAB_LABELS = {
   "my-classes": "My Classes",
   grades: "Grades",
   syllabus: "Syllabus",
+};
+
+const ACCOUNTANT_TAB_LABELS = {
+  home: "Dashboard",
+  students: "Students",
+  teachers: "Teachers",
+  staff: "Staff",
+  tuition: "Post Tuition",
+  announcements: "Announcements",
 };
 
 export const getPageTitle = (pathname) => {
@@ -149,6 +159,14 @@ export const getPageTitle = (pathname) => {
     if (portal === "headmaster") {
       const tab = rest[0] || "home";
       return `Headmaster Portal · ${HEADMASTER_TAB_LABELS[tab] || "Dashboard"}`;
+    }
+
+    if (portal === "accountant") {
+      if (rest[0] === "teachers" && rest[1]) {
+        return "Accountant Portal · Teacher Payroll";
+      }
+      const tab = rest[0] || "home";
+      return `Accountant Portal · ${ACCOUNTANT_TAB_LABELS[tab] || "Dashboard"}`;
     }
   }
 

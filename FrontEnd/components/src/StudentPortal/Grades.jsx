@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { currentTerm, students } from "../AdminPortal/mockData";
 import { schoolSettings } from "../AdminPortal/settingsStore";
 import { getCurrentStudent } from "./useCurrentStudent";
-import { getStudentRecord } from "./studentRecords";
+import { getStudentRecord, subscribeToStudentRecords } from "./studentRecords";
 import { computeTermMark } from "./gradeUtils";
 
 // A classmate's average across their own published subjects, used to rank
@@ -112,6 +112,9 @@ const Grades = () => {
   const student = getCurrentStudent();
   const record = getStudentRecord(student.name);
   const [showRanking, setShowRanking] = useState(schoolSettings.classRankingsEnabled);
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToStudentRecords(() => forceRender((n) => n + 1)), []);
 
   const classmates = students.filter((s) => s.class === student.class && s.status === "active");
   const ranked = classmates

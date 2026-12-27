@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { students } from "../AdminPortal/mockData";
+import { students, subscribeToStudents } from "../AdminPortal/mockData";
 import { teacherRecords, fullName } from "../AdminPortal/teacherData";
 
 const MyClasses = () => {
   const { headmaster } = useOutletContext();
+  const [, forceRender] = useState(0);
   const classes = headmaster.classes;
+
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   // Re-derive the selection from the current classes list on every render
   // instead of trusting stale state, so a class that's been unassigned from

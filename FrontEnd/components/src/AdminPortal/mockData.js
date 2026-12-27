@@ -3,6 +3,8 @@
 // two "Absent" marks seeded there (Kwame's Science mid-term, Ama's Social
 // Studies mid-term) show up here as the pending correction requests a
 // teacher would actually file to fix them.
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost } from "../apiClient.js";
 
 export const admin = { name: "School Office", email: "office@hibs.edu.gh" };
 
@@ -12,65 +14,22 @@ export const currentTerm = {
   publishedAt: null, // whole-term publish is not used — see subjectPublishing
 };
 
-// localStorage-backed (same reason as every other store here) so a student
-// created on one tab/page — e.g. the Admin Portal's New Student wizard —
-// is still there after a reload and shows up on other tabs (Accountant
-// Students, dashboards, class rosters, etc.) once they pick up the change.
-// No seed data: the student list starts empty — every student comes from
-// the New Student wizard, not a hardcoded demo roster.
-const STUDENTS_STORAGE_KEY = "hibs_students";
+// Backend-backed (see /BackEnd's student table) so a student created on one
+// device — e.g. the Admin Portal's New Student wizard — is visible
+// everywhere else (Accountant Students, dashboards, class rosters, etc.)
+// without depending on the same browser's localStorage. No update/delete
+// exists for a student anywhere in the app, so the store only ever adds.
+const studentsStore = createRemoteListStore(() => apiGet("/api/students"));
 
-const loadStudents = () => {
-  try {
-    const raw = localStorage.getItem(STUDENTS_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
+export const students = studentsStore.items;
+
+export const addStudent = async (student) => {
+  const created = await apiPost("/api/students", student);
+  await studentsStore.hydrate();
+  return created;
 };
 
-export const students = loadStudents();
-
-const persistStudents = () => {
-  try {
-    localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(students));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
-};
-
-// One-time cleanup: a browser that already had students saved from before
-// the seed list was removed may still be carrying those old demo entries.
-// Every real student (created through the New Student wizard) always has
-// a generated Student ID — the old seed entries never did — so that's
-// what distinguishes them.
-if (students.some((s) => !s.id)) {
-  const kept = students.filter((s) => s.id);
-  students.length = 0;
-  students.push(...kept);
-  persistStudents();
-}
-
-export const addStudent = (student) => {
-  students.push({
-    enrolledAt: new Date().toISOString().split("T")[0],
-    ...student,
-  });
-  persistStudents();
-};
-
-export const subscribeToStudents = (callback) => {
-  const handler = (e) => {
-    if (e.key !== STUDENTS_STORAGE_KEY) return;
-    const next = loadStudents();
-    students.length = 0;
-    students.push(...next);
-    callback();
-  };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
-};
+export const subscribeToStudents = (callback) => studentsStore.subscribe(callback);
 
 const STUDENT_ID_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -98,54 +57,18 @@ export const generateStudentId = (existingStudents = students) => {
   throw new Error("Couldn't generate a unique student ID — please try again.");
 };
 
-export const teachers = [
-  { name: "Mr. Kwabena Owusu", subject: "Mathematics", email: "k.owusu@hibs.edu.gh" },
-  { name: "Mrs. Adjoa Mensah", subject: "English Language", email: "a.mensah@hibs.edu.gh" },
-  { name: "Mr. Yaw Boateng", subject: "Integrated Science", email: "y.boateng@hibs.edu.gh" },
-  { name: "Ms. Efua Asante", subject: "Social Studies", email: "e.asante@hibs.edu.gh" },
-  { name: "Mme. Akosua Darko", subject: "French", email: "a.darko@hibs.edu.gh" },
-];
+// Backend-backed (see /BackEnd's parent table) for the same cross-device
+// reason as students above. No update/delete exists for a parent anywhere
+// in the app, so the store only ever adds.
+const parentsStore = createRemoteListStore(() => apiGet("/api/parents"));
 
-// localStorage-backed (same reason as students above) so a parent added
-// here is still there after a reload and shows up on other tabs. No seed
-// data — every parent comes from the form on this page, linked to real
-// students created through the New Student wizard.
-const PARENTS_STORAGE_KEY = "hibs_parents";
+export const parents = parentsStore.items;
 
-const loadParents = () => {
-  try {
-    const raw = localStorage.getItem(PARENTS_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
+export const addParent = async (parent) => {
+  const created = await apiPost("/api/parents", parent);
+  await parentsStore.hydrate();
+  return created;
 };
 
-export const parents = loadParents();
-
-const persistParents = () => {
-  try {
-    localStorage.setItem(PARENTS_STORAGE_KEY, JSON.stringify(parents));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
-};
-
-export const addParent = (parent) => {
-  parents.push(parent);
-  persistParents();
-};
-
-export const subscribeToParents = (callback) => {
-  const handler = (e) => {
-    if (e.key !== PARENTS_STORAGE_KEY) return;
-    const next = loadParents();
-    parents.length = 0;
-    parents.push(...next);
-    callback();
-  };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
-};
+export const subscribeToParents = (callback) => parentsStore.subscribe(callback);
 

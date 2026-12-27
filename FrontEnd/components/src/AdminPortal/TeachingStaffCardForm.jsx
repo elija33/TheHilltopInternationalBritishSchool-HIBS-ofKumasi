@@ -35,7 +35,7 @@ const TeachingStaffCardForm = ({ initial, submitLabel, onSubmit, onCancel }) => 
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fields.name.trim() || !fields.subject.trim() || !fields.degree.trim()) {
       setError("Name, subject and degree are required.");
@@ -43,7 +43,7 @@ const TeachingStaffCardForm = ({ initial, submitLabel, onSubmit, onCancel }) => 
     }
     setError("");
     try {
-      onSubmit({ ...fields, photoDataUrl: preview });
+      await onSubmit({ ...fields, photoDataUrl: preview });
     } catch {
       setError("Couldn't save — that photo may be too large, even after compression.");
       return;

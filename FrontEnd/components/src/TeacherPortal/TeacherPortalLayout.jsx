@@ -13,6 +13,7 @@ const BASE_TABS = [
   { to: "attendance", label: "Attendance" },
   { to: "grades", label: "Grades" },
   { to: "syllabus", label: "Syllabus" },
+  { to: "payroll", label: "Payroll" },
 ];
 
 const TeacherPortalLayout = () => {
@@ -27,7 +28,6 @@ const TeacherPortalLayout = () => {
   useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
 
   const teacher = getCurrentTeacher();
-  const badges = roleBadges(teacher);
 
   const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
     role: "teacher",
@@ -35,6 +35,21 @@ const TeacherPortalLayout = () => {
     enabled: Boolean(teacher),
     navigate,
   });
+
+  // teacherRecords is now backend-backed and starts out empty until its
+  // first fetch resolves — a direct load/refresh of a Teacher Portal route
+  // can render before that happens, so guard here, before anything below
+  // touches a property on teacher. The subscribeToTeachers effect above
+  // re-renders this once the fetch completes.
+  if (!teacher) {
+    return (
+      <div className="portal-shell">
+        <p className="portal-empty">Loading…</p>
+      </div>
+    );
+  }
+
+  const badges = roleBadges(teacher);
 
   // Attendance is a class-teacher-only capability — a subject-only teacher
   // sees Home, My Classes, Grades and Syllabus, with no Attendance tab.

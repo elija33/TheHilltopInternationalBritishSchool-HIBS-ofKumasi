@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { currentTerm } from "../AdminPortal/mockData";
 import { getCurrentStudent } from "./useCurrentStudent";
-import { attendanceDaysForStudent } from "../TeacherPortal/attendanceStore";
+import { attendanceDaysForStudent, subscribeToAttendanceRecords } from "../TeacherPortal/attendanceStore";
 import { computeAttendance } from "./attendanceUtils";
 
 const STATUS_LABEL = {
@@ -16,6 +16,9 @@ const Attendance = () => {
   const student = getCurrentStudent();
   const attendanceDays = attendanceDaysForStudent(student.name);
   const summary = computeAttendance(attendanceDays);
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToAttendanceRecords(() => forceRender((n) => n + 1)), []);
 
   return (
     <div>

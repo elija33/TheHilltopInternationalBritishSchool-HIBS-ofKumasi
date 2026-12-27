@@ -47,19 +47,28 @@ const Attendance = () => {
     setSubmitted(false);
   };
 
-  const handleSubmit = (e) => {
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const date = new Date().toISOString().split("T")[0];
-    roster.forEach((name) => {
-      addOrUpdateAttendanceRecord({
-        studentName: name,
-        class: className,
-        date,
-        status: statuses[name] || "PRESENT",
-        recordedBy: fullName(teacher),
-      });
-    });
-    setSubmitted(true);
+    try {
+      await Promise.all(
+        roster.map((name) =>
+          addOrUpdateAttendanceRecord({
+            studentName: name,
+            class: className,
+            date,
+            status: statuses[name] || "PRESENT",
+            recordedBy: fullName(teacher),
+          }),
+        ),
+      );
+      setSubmitted(true);
+      setError("");
+    } catch {
+      setError("Couldn't submit — try again.");
+    }
   };
 
   return (
@@ -103,6 +112,7 @@ const Attendance = () => {
         <button type="submit" className="portal-link-btn" style={{ marginTop: "1rem" }}>
           Submit attendance
         </button>
+        {error && <p className="portal-notice">{error}</p>}
         {submitted && <p className="portal-success">Attendance submitted for today.</p>}
       </form>
     </div>

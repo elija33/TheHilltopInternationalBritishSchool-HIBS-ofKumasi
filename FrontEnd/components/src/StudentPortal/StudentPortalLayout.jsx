@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import "./StudentPortal.css";
-import { currentTerm } from "../AdminPortal/mockData";
+import { currentTerm, subscribeToStudents } from "../AdminPortal/mockData";
 import { getCurrentStudent } from "./useCurrentStudent";
 
 const TABS = [
@@ -14,7 +14,24 @@ const TABS = [
 
 const StudentPortalLayout = () => {
   const navigate = useNavigate();
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
+
   const student = getCurrentStudent();
+
+  // students is now backend-backed and starts out empty until its first
+  // fetch resolves — a direct load/refresh of a Student Portal route can
+  // render before that happens, so guard here, before anything below
+  // touches a property on student. The subscribeToStudents effect above
+  // re-renders this once the fetch completes.
+  if (!student) {
+    return (
+      <div className="portal-shell">
+        <p className="portal-empty">Loading…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="portal-shell">
