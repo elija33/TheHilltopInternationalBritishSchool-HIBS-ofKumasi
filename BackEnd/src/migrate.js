@@ -18,18 +18,29 @@ const ensureMigrationsTable = () =>
     )
   `);
 
+// Every migration relies on uuid_generate_v4() for its primary keys, so this
+// runs unconditionally on every invocation rather than trusting V1 (which
+// only ever runs once) to have made it stick.
+const ensureUuidExtension = () =>
+  pool.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
+
 const alreadyApplied = async () => {
   const { rows } = await pool.query("SELECT filename FROM schema_migrations");
   return new Set(rows.map((r) => r.filename));
 };
 
+// Filenames sort lexicographically (V10 before V2), not numerically, so
+// sort by the numeric Vn prefix instead.
+const versionOf = (filename) => Number(filename.match(/^V(\d+)__/)[1]);
+
 const run = async () => {
   await ensureMigrationsTable();
+  await ensureUuidExtension();
   const applied = await alreadyApplied();
 
   const files = readdirSync(MIGRATIONS_DIR)
     .filter((f) => f.endsWith(".sql"))
-    .sort();
+    .sort((a, b) => versionOf(a) - versionOf(b));
 
   for (const file of files) {
     if (applied.has(file)) continue;
