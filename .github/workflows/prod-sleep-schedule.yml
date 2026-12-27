@@ -1,0 +1,144 @@
+name: Prod nightly sleep/wake
+
+# Railway's own "Serverless"/App Sleeping feature only sleeps a service on
+# idle traffic, not on a clock, and prod deliberately has it turned off (see
+# dev/uat, which do use it). This workflow is the clock-based equivalent for
+# prod: stop both services at 21:00 UTC and redeploy them at 05:00 UTC.
+# Ghana is GMT+0 year-round (no DST), so UTC == Ghana local time here.
+#
+# Calls Railway's public GraphQL API directly (backboard.railway.com) —
+# no third-party action/template involved:
+#   - stop:  looks up the service's active deployments, then calls
+#            `deploymentStop` on each one that isn't already stopped.
+#   - start: calls `serviceInstanceDeployV2`, which redeploys the service
+#            from its current (already-configured) settings — this is a
+#            fresh build+boot, not an instant resume, so expect a short
+#            delay right at 05:00 before prod is reachable again.
+#
+# Required secrets (add under Settings -> Environments -> production):
+#   RAILWAY_PROJECT_TOKEN        Project token scoped to the prod environment
+#   RAILWAY_PROD_ENVIRONMENT_ID  Prod environment's id (from its Railway URL)
+#   RAILWAY_PROD_FRONTEND_SERVICE_ID
+#   RAILWAY_PROD_BACKEND_SERVICE_ID
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 21:00 UTC — stop
+    - cron: "0 5 * * *" # 05:00 UTC — start
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Run the stop or start job manually (ignored on a schedule trigger)"
+        type: choice
+        options: [stop, start]
+        required: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      RAILWAY_PROJECT_TOKEN: ${{ secrets.RAILWAY_PROJECT_TOKEN }}
+      ENVIRONMENT_ID: ${{ secrets.RAILWAY_PROD_ENVIRONMENT_ID }}
+    steps:
+      - name: Determine action
+        id: action
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "action=${{ inputs.action }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 21 * * *" ]; then
+            echo "action=stop" >> "$GITHUB_OUTPUT"
+          else
+            echo "action=start" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stop or start each service
+        env:
+          ACTION: ${{ steps.action.outputs.action }}
+          FRONTEND_SERVICE_ID: ${{ secrets.RAILWAY_PROD_FRONTEND_SERVICE_ID }}
+          BACKEND_SERVICE_ID: ${{ secrets.RAILWAY_PROD_BACKEND_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+
+          api() {
+            # $1 = GraphQL query/mutation, $2 = JSON-encoded variables
+            curl -sS https://backboard.railway.com/graphql/v2 \
+              -H "Content-Type: application/json" \
+              -H "Project-Access-Token: $RAILWAY_PROJECT_TOKEN" \
+              -d "$(jq -n --arg q "$1" --argjson v "$2" '{query: $q, variables: $v}')"
+          }
+
+          stop_service() {
+            local service_id="$1"
+            echo "Stopping service $service_id..."
+
+            local query='query Target($serviceId: String!, $environmentId: String!) {
+              serviceInstance(serviceId: $serviceId, environmentId: $environmentId) {
+                activeDeployments { id status deploymentStopped }
+                latestDeployment { id status deploymentStopped }
+              }
+            }'
+            local vars
+            vars=$(jq -n --arg s "$service_id" --arg e "$ENVIRONMENT_ID" '{serviceId: $s, environmentId: $e}')
+            local result
+            result=$(api "$query" "$vars")
+            echo "$result"
+
+            local status
+            status=$(echo "$result" | jq -r '.data.serviceInstance.latestDeployment.status // empty')
+            case "$status" in
+              QUEUED|INITIALIZING|BUILDING|DEPLOYING|WAITING)
+                echo "Latest deployment is mid-build ($status) — skipping stop to avoid interrupting it."
+                return
+                ;;
+            esac
+
+            local ids
+            ids=$(echo "$result" | jq -r '.data.serviceInstance.activeDeployments[] | select(.deploymentStopped != true) | .id')
+            if [ -z "$ids" ]; then
+              echo "No active (non-stopped) deployments to stop."
+              return
+            fi
+            while IFS= read -r id; do
+              [ -z "$id" ] && continue
+              echo "Calling deploymentStop for deployment $id"
+              api 'mutation Stop($id: String!) { deploymentStop(id: $id) }' "$(jq -n --arg id "$id" '{id: $id}')"
+            done <<< "$ids"
+          }
+
+          start_service() {
+            local service_id="$1"
+            echo "Starting service $service_id..."
+
+            local query='query Target($serviceId: String!, $environmentId: String!) {
+              serviceInstance(serviceId: $serviceId, environmentId: $environmentId) {
+                latestDeployment { id status }
+              }
+            }'
+            local vars
+            vars=$(jq -n --arg s "$service_id" --arg e "$ENVIRONMENT_ID" '{serviceId: $s, environmentId: $e}')
+            local result
+            result=$(api "$query" "$vars")
+            echo "$result"
+
+            local status
+            status=$(echo "$result" | jq -r '.data.serviceInstance.latestDeployment.status // empty')
+            case "$status" in
+              QUEUED|INITIALIZING|BUILDING|DEPLOYING|WAITING|SUCCESS)
+                echo "Latest deployment is already $status — skipping redundant start."
+                return
+                ;;
+            esac
+
+            api 'mutation Start($serviceId: String!, $environmentId: String!) {
+              serviceInstanceDeployV2(serviceId: $serviceId, environmentId: $environmentId)
+            }' "$vars"
+          }
+
+          for service_id in "$FRONTEND_SERVICE_ID" "$BACKEND_SERVICE_ID"; do
+            if [ "$ACTION" = "stop" ]; then
+              stop_service "$service_id"
+            else
+              start_service "$service_id"
+            fi
+          done
