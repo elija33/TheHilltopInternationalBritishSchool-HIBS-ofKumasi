@@ -3,14 +3,16 @@ import { Link } from "react-router-dom";
 import { currentTerm } from "../AdminPortal/mockData";
 import { announcements, subscribeToAnnouncements } from "../AdminPortal/announcementsStore";
 import { getCurrentStudent } from "./useCurrentStudent";
-import { getStudentRecord } from "./studentRecords";
-import { attendanceDaysForStudent } from "../TeacherPortal/attendanceStore";
+import { getStudentRecord, subscribeToStudentRecords } from "./studentRecords";
+import { attendanceDaysForStudent, subscribeToAttendanceRecords } from "../TeacherPortal/attendanceStore";
 import { computeAttendance } from "./attendanceUtils";
 import { computeTermMark } from "./gradeUtils";
 
 const Home = () => {
   const [, forceRender] = useState(0);
   useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToStudentRecords(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToAttendanceRecords(() => forceRender((n) => n + 1)), []);
   const student = getCurrentStudent();
   const record = getStudentRecord(student.name);
 

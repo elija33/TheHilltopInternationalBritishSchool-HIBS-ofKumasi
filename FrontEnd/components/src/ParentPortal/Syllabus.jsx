@@ -1,5 +1,6 @@
 import React from "react";
 import { useOutletContext } from "react-router-dom";
+import { apiFileUrl } from "../apiClient.js";
 
 const Syllabus = () => {
   const { child } = useOutletContext();
@@ -30,7 +31,7 @@ const Syllabus = () => {
                 Last updated {s.updatedAt}
               </p>
               {s.type === "document" ? (
-                <a href={s.documentDataUrl} target="_blank" rel="noreferrer" className="portal-link-btn">
+                <a href={apiFileUrl(s.documentDataUrl)} target="_blank" rel="noreferrer" className="portal-link-btn">
                   Open document
                 </a>
               ) : (

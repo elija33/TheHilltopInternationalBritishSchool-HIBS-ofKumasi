@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { tuitionRecords, subscribeToTuitionRecords } from "./tuitionStore";
-import { students } from "../AdminPortal/mockData";
+import { students, subscribeToStudents } from "../AdminPortal/mockData";
 import { teacherRecords, fullName, subscribeToTeachers } from "../AdminPortal/teacherData";
 import { administrativeStaff, subscribeToAdministrativeStaff } from "../AdminPortal/administrativeStaffDirectory";
 import { fetchSalaryPaymentsForMonth } from "./salaryPaymentsStore";
@@ -36,6 +36,7 @@ const Home = () => {
   useEffect(() => subscribeToTuitionRecords(() => forceRender((n) => n + 1)), []);
   useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
   useEffect(() => subscribeToAdministrativeStaff(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   useEffect(() => {
     let cancelled = false;

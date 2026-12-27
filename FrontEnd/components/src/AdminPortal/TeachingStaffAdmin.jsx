@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   teachingStaffCards,
   teachingStaffSubmissions,
@@ -7,6 +7,7 @@ import {
   deleteCardDirectly,
   approveSubmission,
   rejectSubmission,
+  subscribeToTeachingStaff,
 } from "./teachingStaffCards";
 import TeachingStaffCardForm from "./TeachingStaffCardForm";
 import { admin } from "./mockData";
@@ -20,28 +21,30 @@ const TeachingStaffAdmin = () => {
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
 
+  useEffect(() => subscribeToTeachingStaff(() => forceRender((n) => n + 1)), []);
+
   const pending = teachingStaffSubmissions.filter((s) => s.status === "PENDING");
 
-  const approve = (s) => {
-    approveSubmission(s.id, admin.name);
+  const approve = async (s) => {
+    await approveSubmission(s.id, admin.name);
     forceRender((n) => n + 1);
   };
 
-  const reject = (s) => {
+  const reject = async (s) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the sub admin why you're rejecting this before confirming.");
       return;
     }
-    rejectSubmission(s.id, admin.name, note);
+    await rejectSubmission(s.id, admin.name, note);
     setRejectingId(null);
     setRejectNote("");
     setRejectError("");
     forceRender((n) => n + 1);
   };
 
-  const remove = (id) => {
-    deleteCardDirectly(id);
+  const remove = async (id) => {
+    await deleteCardDirectly(id);
     forceRender((n) => n + 1);
   };
 
@@ -49,8 +52,8 @@ const TeachingStaffAdmin = () => {
     <div>
       <TeachingStaffCardForm
         submitLabel="Add teacher card"
-        onSubmit={(data) => {
-          createCardDirectly(data);
+        onSubmit={async (data) => {
+          await createCardDirectly(data);
           forceRender((n) => n + 1);
         }}
       />
@@ -166,8 +169,8 @@ const TeachingStaffAdmin = () => {
                 initial={c}
                 submitLabel="Save changes"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  editCardDirectly(c.id, data);
+                onSubmit={async (data) => {
+                  await editCardDirectly(c.id, data);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getCurrentStudent } from "./useCurrentStudent";
-import { getStudentRecord } from "./studentRecords";
+import { getStudentRecord, subscribeToStudentRecords } from "./studentRecords";
+import { apiFileUrl } from "../apiClient.js";
 
 const DocumentLink = ({ subject }) => {
   const [state, setState] = useState("idle");
@@ -11,7 +12,7 @@ const DocumentLink = ({ subject }) => {
   // the simulated link behaviour below.
   if (subject.documentDataUrl) {
     return (
-      <a href={subject.documentDataUrl} target="_blank" rel="noreferrer" className="portal-link-btn">
+      <a href={apiFileUrl(subject.documentDataUrl)} target="_blank" rel="noreferrer" className="portal-link-btn">
         Open document
       </a>
     );
@@ -49,6 +50,9 @@ const DocumentLink = ({ subject }) => {
 const Syllabus = () => {
   const student = getCurrentStudent();
   const record = getStudentRecord(student.name);
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToStudentRecords(() => forceRender((n) => n + 1)), []);
 
   if (record.syllabus.length === 0) {
     return (

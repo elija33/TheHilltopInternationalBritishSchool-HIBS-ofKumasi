@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { students } from "../AdminPortal/mockData";
+import { students, subscribeToStudents } from "../AdminPortal/mockData";
 import {
   accountRequests,
   submitAccountRequest,
@@ -20,6 +20,7 @@ const Students = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

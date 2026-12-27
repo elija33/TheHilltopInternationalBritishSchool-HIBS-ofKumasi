@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   teachingStaffCards,
   teachingStaffSubmissions,
@@ -6,6 +6,7 @@ import {
   proposeEdit,
   proposeDelete,
   cancelSubmission,
+  subscribeToTeachingStaff,
 } from "../AdminPortal/teachingStaffCards";
 import TeachingStaffCardForm from "../AdminPortal/TeachingStaffCardForm";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -18,17 +19,19 @@ const TeachingStaff = () => {
   const [, forceRender] = useState(0);
   const [editingId, setEditingId] = useState(null);
 
+  useEffect(() => subscribeToTeachingStaff(() => forceRender((n) => n + 1)), []);
+
   const myPending = teachingStaffSubmissions.filter(
     (s) => s.status === "PENDING" && s.requestedBy === requesterName,
   );
 
-  const cancel = (id) => {
-    cancelSubmission(id);
+  const cancel = async (id) => {
+    await cancelSubmission(id);
     forceRender((n) => n + 1);
   };
 
-  const deleteCard = (id) => {
-    proposeDelete(id, requesterName);
+  const deleteCard = async (id) => {
+    await proposeDelete(id, requesterName);
     forceRender((n) => n + 1);
   };
 
@@ -42,8 +45,8 @@ const TeachingStaff = () => {
     <div>
       <TeachingStaffCardForm
         submitLabel="Submit for approval"
-        onSubmit={(data) => {
-          proposeCreate(data, requesterName);
+        onSubmit={async (data) => {
+          await proposeCreate(data, requesterName);
           forceRender((n) => n + 1);
         }}
       />
@@ -94,8 +97,8 @@ const TeachingStaff = () => {
                 initial={c}
                 submitLabel="Submit edit for approval"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  proposeEdit(c.id, data, requesterName);
+                onSubmit={async (data) => {
+                  await proposeEdit(c.id, data, requesterName);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

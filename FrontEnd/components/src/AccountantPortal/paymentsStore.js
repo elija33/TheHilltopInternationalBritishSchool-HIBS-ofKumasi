@@ -3,51 +3,24 @@
 // payments can exist for the same student+term (partial/installment
 // payments), each keeping its own exact-moment timestamp, so "Amount Paid"
 // on the Students page can show both a running total and when each part of
-// it came in. localStorage-backed for the same cross-tab reason as every
-// other store here.
-const STORAGE_KEY = "hibs_tuition_payments";
+// it came in. Backend-backed (see /BackEnd's tuition_payment table) for the
+// same cross-device reason as every other store here.
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiDelete } from "../apiClient.js";
 
-const load = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to an empty list.
-  }
-  return [];
+const store = createRemoteListStore(() => apiGet("/api/tuition-payments"));
+
+export const paymentRecords = store.items;
+
+export const addPaymentRecord = async (record) => {
+  const created = await apiPost("/api/tuition-payments", record);
+  await store.hydrate();
+  return created;
 };
 
-export const paymentRecords = load();
-
-const persist = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(paymentRecords));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
+export const deletePaymentRecord = async (id) => {
+  await apiDelete(`/api/tuition-payments/${id}`);
+  await store.hydrate();
 };
 
-export const nextPaymentId = () => `payment-${Date.now()}`;
-
-export const addPaymentRecord = (record) => {
-  paymentRecords.unshift(record);
-  persist();
-};
-
-export const deletePaymentRecord = (id) => {
-  const idx = paymentRecords.findIndex((p) => p.id === id);
-  if (idx !== -1) paymentRecords.splice(idx, 1);
-  persist();
-};
-
-export const subscribeToPaymentRecords = (callback) => {
-  const handler = (e) => {
-    if (e.key !== STORAGE_KEY) return;
-    const next = load();
-    paymentRecords.length = 0;
-    paymentRecords.push(...next);
-    callback();
-  };
-  window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
-};
+export const subscribeToPaymentRecords = (callback) => store.subscribe(callback);

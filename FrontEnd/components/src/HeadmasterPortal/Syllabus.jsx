@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
   syllabusSubmissions,
   approveSyllabusSubmission,
   rejectSyllabusSubmission,
+  subscribeToSyllabusSubmissions,
 } from "../AdminPortal/syllabusSubmissions";
+import { apiFileUrl } from "../apiClient.js";
 
 const DECISION_LABEL = { APPROVED: "Approved", REJECTED: "Rejected" };
 
@@ -15,6 +17,8 @@ const Syllabus = () => {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
+
+  useEffect(() => subscribeToSyllabusSubmissions(() => forceRender((n) => n + 1)), []);
 
   // Scoped strictly to classes this headmaster oversees — a submission for
   // any other class must never appear here, even in the resolved history.
@@ -38,18 +42,18 @@ const Syllabus = () => {
     );
   }
 
-  const approve = (submission) => {
-    approveSyllabusSubmission(submission, headmaster.name);
+  const approve = async (submission) => {
+    await approveSyllabusSubmission(submission.id, headmaster.name);
     forceRender((n) => n + 1);
   };
 
-  const reject = (submission) => {
+  const reject = async (submission) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the teacher why you're sending this back before confirming.");
       return;
     }
-    rejectSyllabusSubmission(submission, headmaster.name, note);
+    await rejectSyllabusSubmission(submission.id, headmaster.name, note);
     setRejectingId(null);
     setRejectNote("");
     setRejectError("");
@@ -93,7 +97,7 @@ const Syllabus = () => {
 
               {s.contentType === "document" ? (
                 <p style={{ margin: "0 0 0.75rem" }}>
-                  <a href={s.documentDataUrl} target="_blank" rel="noreferrer" className="portal-link-btn">
+                  <a href={apiFileUrl(s.documentDataUrl)} target="_blank" rel="noreferrer" className="portal-link-btn">
                     Open {s.documentName}
                   </a>
                 </p>

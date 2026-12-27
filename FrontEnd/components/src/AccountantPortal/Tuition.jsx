@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { students, currentTerm } from "../AdminPortal/mockData";
+import { students, currentTerm, subscribeToStudents } from "../AdminPortal/mockData";
 import { getCurrentAccountant } from "./useCurrentAccountant";
 import {
   tuitionRecords,
-  nextTuitionId,
   addTuitionRecord,
   updateTuitionRecord,
   deleteTuitionRecord,
@@ -22,6 +21,7 @@ const Tuition = () => {
   const accountant = getCurrentAccountant();
 
   useEffect(() => subscribeToTuitionRecords(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   // Recomputed on every render (not cached at module scope) so students
   // created elsewhere — e.g. the New Student wizard — show up here as soon
@@ -38,20 +38,19 @@ const Tuition = () => {
   const setAmount = (studentName, value) =>
     setAmounts((a) => ({ ...a, [studentName]: value }));
 
-  const post = (studentName) => {
+  const post = async (studentName) => {
     const amount = amounts[studentName];
     if (!amount) return;
     const existing = findRecord(studentName);
 
     if (existing) {
-      updateTuitionRecord(existing.id, {
+      await updateTuitionRecord(existing.id, {
         amount: Number(amount),
         dueDate,
         description,
       });
     } else {
-      addTuitionRecord({
-        id: nextTuitionId(),
+      await addTuitionRecord({
         studentName,
         studentClass: selectedClass,
         term,
@@ -73,8 +72,8 @@ const Tuition = () => {
     setEditingStudent(record.studentName);
   };
 
-  const remove = (record) => {
-    deleteTuitionRecord(record.id);
+  const remove = async (record) => {
+    await deleteTuitionRecord(record.id);
     if (editingStudent === record.studentName) setEditingStudent(null);
     forceRender((n) => n + 1);
   };

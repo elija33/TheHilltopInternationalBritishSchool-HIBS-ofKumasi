@@ -153,7 +153,7 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
     setStep("form");
   };
 
-  const handleConfirmSubmit = () => {
+  const handleConfirmSubmit = async () => {
     setError("");
 
     // Re-check for a duplicate in case something changed since the review step was shown.
@@ -176,7 +176,12 @@ const AddStudentWizard = ({ basePath = "/portal/admin" }) => {
     }
 
     const newStudent = { ...draft, id, status: "active" };
-    addStudent(newStudent);
+    try {
+      await addStudent(newStudent);
+    } catch (err) {
+      setError(err.message || "Couldn't create that student — try again.");
+      return;
+    }
     setCreatedStudent(newStudent);
     setStep("created");
   };

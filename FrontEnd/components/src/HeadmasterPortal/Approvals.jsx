@@ -75,9 +75,9 @@ const Approvals = () => {
         });
         setTempPassword(issueTemporaryPassword("teacher", created.id));
       } else if (req.type === "STUDENT") {
-        addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
+        await addStudent({ name: req.proposedData.name, class: req.proposedData.class, status: "active" });
       } else if (req.type === "PARENT") {
-        addParent({ ...req.proposedData });
+        await addParent({ ...req.proposedData });
       }
       await finish(req, "APPROVED");
     } catch (err) {

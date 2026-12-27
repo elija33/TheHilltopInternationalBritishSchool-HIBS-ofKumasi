@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   alumniProfiles,
   alumniSubmissions,
@@ -7,6 +7,7 @@ import {
   deleteAlumniDirectly,
   approveSubmission,
   rejectSubmission,
+  subscribeToAlumniProfiles,
 } from "./alumniDirectory";
 import AlumniForm from "./AlumniForm";
 import { admin } from "./mockData";
@@ -20,28 +21,30 @@ const AlumniAdmin = () => {
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
 
+  useEffect(() => subscribeToAlumniProfiles(() => forceRender((n) => n + 1)), []);
+
   const pending = alumniSubmissions.filter((s) => s.status === "PENDING");
 
-  const approve = (s) => {
-    approveSubmission(s.id, admin.name);
+  const approve = async (s) => {
+    await approveSubmission(s.id, admin.name);
     forceRender((n) => n + 1);
   };
 
-  const reject = (s) => {
+  const reject = async (s) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the sub admin why you're rejecting this before confirming.");
       return;
     }
-    rejectSubmission(s.id, admin.name, note);
+    await rejectSubmission(s.id, admin.name, note);
     setRejectingId(null);
     setRejectNote("");
     setRejectError("");
     forceRender((n) => n + 1);
   };
 
-  const remove = (id) => {
-    deleteAlumniDirectly(id);
+  const remove = async (id) => {
+    await deleteAlumniDirectly(id);
     forceRender((n) => n + 1);
   };
 
@@ -49,8 +52,8 @@ const AlumniAdmin = () => {
     <div>
       <AlumniForm
         submitLabel="Add alumnus/alumna"
-        onSubmit={(data) => {
-          createAlumniDirectly(data);
+        onSubmit={async (data) => {
+          await createAlumniDirectly(data);
           forceRender((n) => n + 1);
         }}
       />
@@ -165,8 +168,8 @@ const AlumniAdmin = () => {
                 initial={m}
                 submitLabel="Save changes"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  editAlumniDirectly(m.id, data);
+                onSubmit={async (data) => {
+                  await editAlumniDirectly(m.id, data);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

@@ -5,79 +5,25 @@
 // off on it, and once submitted a teacher can't silently change it — only
 // resubmit after a rejection.
 //
-// localStorage-backed (same reason as every other store here) so a
-// submission survives a reload between a teacher submitting it and a
-// headmaster approving it.
-import { students } from "./mockData";
+// Backend-backed (see /BackEnd's syllabus_submission table): approving now
+// merges the syllabus into the real student_record server-side
+// (BackEnd/src/studentRecordMerge.js). A document upload's `documentDataUrl`
+// is a server-relative path once it comes back from the API (not a base64
+// data URL anymore) — wrap it with apiFileUrl() before using it as a link.
 import { children as parentChildren } from "../ParentPortal/mockData";
-import { mergeSyllabusIntoRecord } from "../StudentPortal/studentRecords";
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiPatch } from "../apiClient.js";
 
-const STORAGE_KEY = "hibs_syllabus_submissions";
+const store = createRemoteListStore(() => apiGet("/api/syllabus-submissions"));
 
-const SEED_SUBMISSIONS = [
-  {
-    id: "ssub-1",
-    class: "JHS 2B",
-    subject: "Integrated Science",
-    teacherId: "t3",
-    teacherName: "Mr. Yaw Boateng",
-    content:
-      "Term 1 covers ecosystems, forces and simple machines. An ecosystem project (models due mid-term) anchors the practical component, alongside weekly lab write-ups.",
-    submittedAt: "2026-10-05",
-    status: "PENDING",
-    decidedBy: null,
-    decidedAt: null,
-    rejectionNote: null,
-  },
-  {
-    id: "ssub-2",
-    class: "Primary 5",
-    subject: "English Language",
-    teacherId: "t2",
-    teacherName: "Mrs. Adjoa Mensah",
-    content:
-      "Term 1 focuses on narrative writing, comprehension strategies, and building a weekly vocabulary list through guided reading.",
-    submittedAt: "2026-10-06",
-    status: "PENDING",
-    decidedBy: null,
-    decidedAt: null,
-    rejectionNote: null,
-  },
-];
+export const syllabusSubmissions = store.items;
 
-const load = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Private browsing / storage disabled — fall through to the seed list.
-  }
-  return SEED_SUBMISSIONS;
+export const addSyllabusSubmission = async (submission) => {
+  const created = await apiPost("/api/syllabus-submissions", submission);
+  await store.hydrate();
+  return created;
 };
 
-export const syllabusSubmissions = load();
-
-const persist = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(syllabusSubmissions));
-  } catch {
-    // Falls back to in-memory-only for this tab.
-  }
-};
-
-export const nextSyllabusSubmissionId = () => `ssub-${Date.now()}`;
-
-export const addSyllabusSubmission = (submission) => {
-  syllabusSubmissions.push(submission);
-  persist();
-};
-
-// A submission is either written content (contentType "text") or an
-// uploaded file, already converted to PDF client-side before it ever
-// reached this queue (contentType "document", carrying documentDataUrl +
-// documentName) — see TeacherPortal/syllabusFile.js. A submission with no
-// contentType at all (the seeded demo ones above) is treated as "text",
-// the only kind that used to exist.
 const mergeIntoSyllabusList = (list, submission) => {
   const isDocument = submission.contentType === "document";
   const existing = list.find((s) => s.subject === submission.subject);
@@ -98,15 +44,11 @@ const mergeIntoSyllabusList = (list, submission) => {
   }
 };
 
-// Publishes to every real, active student in the matching class (not just
-// one hardcoded demo student) and to a parent's matching, still-active
-// child — a past student's closed record is never touched, and no other
-// classmate's view is ever reached.
-const publishSyllabusToPortals = (submission) => {
-  students
-    .filter((s) => s.status === "active" && s.class === submission.class)
-    .forEach((s) => mergeSyllabusIntoRecord(s.name, submission));
-
+// ParentPortal/mockData.js's `children` list is session-only and was never
+// backend-backed, so reflecting an approval there stays this one
+// client-side-only step, run after the real backend approval succeeds —
+// same reasoning as gradeSubmissions.js's publishEntryToParentPortal.
+const publishSyllabusToParentPortal = (submission) => {
   parentChildren
     .filter((c) => c.status === "active" && c.class === submission.class)
     .forEach((c) => {
@@ -115,18 +57,17 @@ const publishSyllabusToPortals = (submission) => {
     });
 };
 
-export const approveSyllabusSubmission = (submission, approverName) => {
-  submission.status = "APPROVED";
-  submission.decidedBy = approverName;
-  submission.decidedAt = new Date().toISOString().split("T")[0];
-  publishSyllabusToPortals(submission);
-  persist();
+export const approveSyllabusSubmission = async (id, approverName) => {
+  const updated = await apiPatch(`/api/syllabus-submissions/${id}/approve`, { approverName });
+  await store.hydrate();
+  publishSyllabusToParentPortal(updated);
+  return updated;
 };
 
-export const rejectSyllabusSubmission = (submission, approverName, note) => {
-  submission.status = "REJECTED";
-  submission.decidedBy = approverName;
-  submission.decidedAt = new Date().toISOString().split("T")[0];
-  submission.rejectionNote = note || null;
-  persist();
+export const rejectSyllabusSubmission = async (id, approverName, note) => {
+  const updated = await apiPatch(`/api/syllabus-submissions/${id}/reject`, { approverName, note });
+  await store.hydrate();
+  return updated;
 };
+
+export const subscribeToSyllabusSubmissions = (callback) => store.subscribe(callback);

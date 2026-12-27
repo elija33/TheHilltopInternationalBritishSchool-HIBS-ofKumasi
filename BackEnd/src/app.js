@@ -18,6 +18,21 @@ import { teachersRouter } from "./routes/teachers.js";
 import { administrativeStaffRouter } from "./routes/administrativeStaff.js";
 import { salaryPaymentsRouter } from "./routes/salaryPayments.js";
 import { staffSalaryPaymentsRouter } from "./routes/staffSalaryPayments.js";
+import { alumniRouter } from "./routes/alumni.js";
+import { boardMembersRouter } from "./routes/boardMembers.js";
+import { ptaMembersRouter } from "./routes/ptaMembers.js";
+import { teachingStaffCardsRouter } from "./routes/teachingStaffCards.js";
+import { boardingChecklistRouter } from "./routes/boardingChecklist.js";
+import { tuitionRecordsRouter } from "./routes/tuitionRecords.js";
+import { tuitionPaymentsRouter } from "./routes/tuitionPayments.js";
+import { parentAnnouncementsRouter } from "./routes/parentAnnouncements.js";
+import { studentsRouter } from "./routes/students.js";
+import { parentsRouter } from "./routes/parents.js";
+import { studentRecordsRouter } from "./routes/studentRecords.js";
+import { gradeSubmissionsRouter } from "./routes/gradeSubmissions.js";
+import { syllabusSubmissionsRouter } from "./routes/syllabusSubmissions.js";
+import { gradeCorrectionsRouter } from "./routes/gradeCorrections.js";
+import { attendanceRecordsRouter } from "./routes/attendanceRecords.js";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
 
@@ -51,6 +66,21 @@ app.use("/api/teachers", teachersRouter);
 app.use("/api/administrative-staff", administrativeStaffRouter);
 app.use("/api/salary-payments", salaryPaymentsRouter);
 app.use("/api/staff-salary-payments", staffSalaryPaymentsRouter);
+app.use("/api/alumni", alumniRouter);
+app.use("/api/board-members", boardMembersRouter);
+app.use("/api/pta-members", ptaMembersRouter);
+app.use("/api/teaching-staff-cards", teachingStaffCardsRouter);
+app.use("/api/boarding-checklist", boardingChecklistRouter);
+app.use("/api/tuition-records", tuitionRecordsRouter);
+app.use("/api/tuition-payments", tuitionPaymentsRouter);
+app.use("/api/parent-announcements", parentAnnouncementsRouter);
+app.use("/api/students", studentsRouter);
+app.use("/api/parents", parentsRouter);
+app.use("/api/student-records", studentRecordsRouter);
+app.use("/api/grade-submissions", gradeSubmissionsRouter);
+app.use("/api/syllabus-submissions", syllabusSubmissionsRouter);
+app.use("/api/grade-corrections", gradeCorrectionsRouter);
+app.use("/api/attendance-records", attendanceRecordsRouter);
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

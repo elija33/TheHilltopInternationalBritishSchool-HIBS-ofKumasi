@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { students } from "./mockData";
+import { students, subscribeToStudents } from "./mockData";
 import { teacherRecords, subscribeToTeachers, fullName, roleBadges } from "./teacherData";
 import { pendingCorrections } from "./gradeCorrectionsStore";
 import { getPublishingStatusList } from "./publishingStatus";
@@ -9,6 +9,7 @@ import { IconPeople, IconGear, IconEdit, IconUpload } from "./icons";
 const Home = () => {
   const [, forceRender] = useState(0);
   useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   // Recomputed on every render (not cached at module scope) so students
   // created elsewhere — e.g. the New Student wizard — are reflected as soon

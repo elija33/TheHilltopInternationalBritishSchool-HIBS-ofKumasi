@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ptaMembers,
   ptaSubmissions,
@@ -7,6 +7,7 @@ import {
   deleteMemberDirectly,
   approveSubmission,
   rejectSubmission,
+  subscribeToPtaMembers,
 } from "./ptaMembers";
 import PtaMemberForm from "./PtaMemberForm";
 import { admin } from "./mockData";
@@ -20,28 +21,30 @@ const Pta = () => {
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
 
+  useEffect(() => subscribeToPtaMembers(() => forceRender((n) => n + 1)), []);
+
   const pending = ptaSubmissions.filter((s) => s.status === "PENDING");
 
-  const approve = (s) => {
-    approveSubmission(s.id, admin.name);
+  const approve = async (s) => {
+    await approveSubmission(s.id, admin.name);
     forceRender((n) => n + 1);
   };
 
-  const reject = (s) => {
+  const reject = async (s) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the sub admin why you're rejecting this before confirming.");
       return;
     }
-    rejectSubmission(s.id, admin.name, note);
+    await rejectSubmission(s.id, admin.name, note);
     setRejectingId(null);
     setRejectNote("");
     setRejectError("");
     forceRender((n) => n + 1);
   };
 
-  const remove = (id) => {
-    deleteMemberDirectly(id);
+  const remove = async (id) => {
+    await deleteMemberDirectly(id);
     forceRender((n) => n + 1);
   };
 
@@ -49,8 +52,8 @@ const Pta = () => {
     <div>
       <PtaMemberForm
         submitLabel="Add PTA member"
-        onSubmit={(data) => {
-          createMemberDirectly(data);
+        onSubmit={async (data) => {
+          await createMemberDirectly(data);
           forceRender((n) => n + 1);
         }}
       />
@@ -166,8 +169,8 @@ const Pta = () => {
                 initial={m}
                 submitLabel="Save changes"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  editMemberDirectly(m.id, data);
+                onSubmit={async (data) => {
+                  await editMemberDirectly(m.id, data);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

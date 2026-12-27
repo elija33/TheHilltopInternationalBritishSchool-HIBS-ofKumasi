@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { parents } from "../AdminPortal/mockData";
+import { parents, subscribeToParents } from "../AdminPortal/mockData";
 import {
   accountRequests,
   submitAccountRequest,
@@ -21,6 +21,7 @@ const Parents = () => {
   const [error, setError] = useState("");
 
   useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToParents(() => forceRender((n) => n + 1)), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

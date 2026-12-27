@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   boardingChecklistContent,
   addCategory,
@@ -7,6 +7,7 @@ import {
   addItem,
   editItem,
   deleteItem,
+  subscribeToBoardingChecklistContent,
 } from "./boardingChecklistStore";
 import BoardingChecklistItemForm from "./BoardingChecklistItemForm";
 
@@ -32,13 +33,15 @@ const BoardingChecklistAdmin = () => {
   const [addingItemFor, setAddingItemFor] = useState(null);
   const [editingItem, setEditingItem] = useState(null); // { categoryKey, itemId }
 
+  useEffect(() => subscribeToBoardingChecklistContent(() => forceRender((n) => n + 1)), []);
+
   const refresh = () => forceRender((n) => n + 1);
   const categories = boardingChecklistContent[gender];
 
-  const submitNewCategory = (e) => {
+  const submitNewCategory = async (e) => {
     e.preventDefault();
     if (!newCategory.title.trim()) return;
-    addCategory(gender, { icon: newCategory.icon.trim() || "📦", title: newCategory.title.trim() });
+    await addCategory(gender, { icon: newCategory.icon.trim() || "📦", title: newCategory.title.trim() });
     setNewCategory({ icon: "", title: "" });
     setAddingCategory(false);
     refresh();
@@ -49,16 +52,16 @@ const BoardingChecklistAdmin = () => {
     setCategoryEdit({ icon: cat.icon, title: cat.title });
   };
 
-  const submitEditCategory = (e, key) => {
+  const submitEditCategory = async (e, key) => {
     e.preventDefault();
     if (!categoryEdit.title.trim()) return;
-    editCategory(gender, key, { icon: categoryEdit.icon.trim() || "📦", title: categoryEdit.title.trim() });
+    await editCategory(gender, key, { icon: categoryEdit.icon.trim() || "📦", title: categoryEdit.title.trim() });
     setEditingCategoryKey(null);
     refresh();
   };
 
-  const removeCategory = (key) => {
-    deleteCategory(gender, key);
+  const removeCategory = async (key) => {
+    await deleteCategory(gender, key);
     refresh();
   };
 
@@ -135,8 +138,8 @@ const BoardingChecklistAdmin = () => {
                   initial={item}
                   submitLabel="Save item"
                   onCancel={() => setEditingItem(null)}
-                  onSubmit={(data) => {
-                    editItem(gender, cat.key, item.id, data);
+                  onSubmit={async (data) => {
+                    await editItem(gender, cat.key, item.id, data);
                     setEditingItem(null);
                     refresh();
                   }}
@@ -172,8 +175,8 @@ const BoardingChecklistAdmin = () => {
                   <button
                     className="portal-link-btn"
                     style={{ background: "#9a1c1c" }}
-                    onClick={() => {
-                      deleteItem(gender, cat.key, item.id);
+                    onClick={async () => {
+                      await deleteItem(gender, cat.key, item.id);
                       refresh();
                     }}
                   >
@@ -189,8 +192,8 @@ const BoardingChecklistAdmin = () => {
               <BoardingChecklistItemForm
                 submitLabel="Add item"
                 onCancel={() => setAddingItemFor(null)}
-                onSubmit={(data) => {
-                  addItem(gender, cat.key, data);
+                onSubmit={async (data) => {
+                  await addItem(gender, cat.key, data);
                   refresh();
                 }}
               />
