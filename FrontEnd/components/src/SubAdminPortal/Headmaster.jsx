@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { headmasters, headmasterClassAvailability } from "../AdminPortal/mockData";
-import { headmasterApprovalQueue } from "../AdminPortal/approvals";
+import React, { useEffect, useState } from "react";
+import { headmasters, headmasterClassAvailability, subscribeToHeadmasters } from "../AdminPortal/headmastersStore";
+import { headmasterRequests, submitHeadmasterRequest, cancelHeadmasterRequest, subscribeToHeadmasterRequests } from "../AdminPortal/headmasterRequestsStore";
 import { CLASS_LIST } from "../AdminPortal/teacherData";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
 
@@ -52,6 +52,15 @@ const Headmaster = () => {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
 
+  useEffect(() => {
+    const unsubA = subscribeToHeadmasters(() => forceRender((n) => n + 1));
+    const unsubB = subscribeToHeadmasterRequests(() => forceRender((n) => n + 1));
+    return () => {
+      unsubA();
+      unsubB();
+    };
+  }, []);
+
   const updateNew = (field, value) => setForm((prev) => ({ ...prev, [field]: value }));
   const updateEdit = (field, value) => setEditForm((prev) => ({ ...prev, [field]: value }));
 
@@ -73,34 +82,35 @@ const Headmaster = () => {
     }));
   };
 
-  const queueFor = (targetId) => headmasterApprovalQueue.find((r) => r.targetId === targetId);
+  const queueFor = (targetId) => headmasterRequests.find((r) => r.targetId === targetId);
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     const name = form.name.trim();
     if (!name) {
       setError("Name is required.");
       return;
     }
-    headmasterApprovalQueue.push({
-      id: `hmq-${Date.now()}`,
-      action: "CREATE",
-      targetId: null,
-      proposedData: {
-        name,
-        title: form.title.trim() || "Headmaster",
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        bio: form.bio.trim(),
-        classes: form.classes,
-      },
-      requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
-      requestedAt: new Date().toISOString().split("T")[0],
-    });
-    setForm(EMPTY_FORM);
-    setError(null);
-    setSubmitted(true);
-    forceRender((n) => n + 1);
+    try {
+      await submitHeadmasterRequest({
+        action: "CREATE",
+        targetId: null,
+        proposedData: {
+          name,
+          title: form.title.trim() || "Headmaster",
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          bio: form.bio.trim(),
+          classes: form.classes,
+        },
+        requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
+      });
+      setForm(EMPTY_FORM);
+      setError(null);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || "Couldn't submit that request.");
+    }
   };
 
   const startEdit = (hm) => {
@@ -109,23 +119,24 @@ const Headmaster = () => {
     setSubmitted(false);
   };
 
-  const submitEdit = (e) => {
+  const submitEdit = async (e) => {
     e.preventDefault();
     const name = editForm.name.trim();
     if (!name) return;
-    headmasterApprovalQueue.push({
-      id: `hmq-${Date.now()}`,
-      action: "EDIT",
-      targetId: editingId,
-      proposedData: { ...editForm, name },
-      requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
-      requestedAt: new Date().toISOString().split("T")[0],
-    });
-    setEditingId(null);
-    forceRender((n) => n + 1);
+    try {
+      await submitHeadmasterRequest({
+        action: "EDIT",
+        targetId: editingId,
+        proposedData: { ...editForm, name },
+        requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
+      });
+      setEditingId(null);
+    } catch (err) {
+      setError(err.message || "Couldn't submit that request.");
+    }
   };
 
-  const requestDelete = (hm) => {
+  const requestDelete = async (hm) => {
     if (queueFor(hm.id)) return; // already has a pending request
     if (
       !window.confirm(
@@ -133,25 +144,28 @@ const Headmaster = () => {
       )
     )
       return;
-    headmasterApprovalQueue.push({
-      id: `hmq-${Date.now()}`,
-      action: "DELETE",
-      targetId: hm.id,
-      proposedData: null,
-      requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
-      requestedAt: new Date().toISOString().split("T")[0],
-    });
-    if (editingId === hm.id) setEditingId(null);
-    forceRender((n) => n + 1);
+    try {
+      await submitHeadmasterRequest({
+        action: "DELETE",
+        targetId: hm.id,
+        proposedData: null,
+        requestedBy: subAdmin ? subAdmin.name : "Sub Admin",
+      });
+      if (editingId === hm.id) setEditingId(null);
+    } catch (err) {
+      setError(err.message || "Couldn't submit that request.");
+    }
   };
 
-  const cancelRequest = (requestId) => {
-    const idx = headmasterApprovalQueue.findIndex((r) => r.id === requestId);
-    if (idx !== -1) headmasterApprovalQueue.splice(idx, 1);
-    forceRender((n) => n + 1);
+  const cancelRequest = async (requestId) => {
+    try {
+      await cancelHeadmasterRequest(requestId);
+    } catch (err) {
+      setError(err.message || "Couldn't cancel that request.");
+    }
   };
 
-  const myPendingCreates = headmasterApprovalQueue.filter((r) => r.action === "CREATE");
+  const myPendingCreates = headmasterRequests.filter((r) => r.action === "CREATE");
 
   return (
     <div>

@@ -7,14 +7,20 @@ const Applications = () => {
 
   useEffect(() => subscribeToApplications(() => forceRender((n) => n + 1)), []);
 
-  const markReviewed = (app) => {
-    updateApplication(app.id, { status: app.status === "REVIEWED" ? "NEW" : "REVIEWED" });
-    forceRender((n) => n + 1);
+  const markReviewed = async (app) => {
+    try {
+      await updateApplication(app.id, { status: app.status === "REVIEWED" ? "NEW" : "REVIEWED" });
+    } catch (err) {
+      alert(err.message || "Couldn't update that application.");
+    }
   };
 
-  const remove = (id) => {
-    deleteApplication(id);
-    forceRender((n) => n + 1);
+  const remove = async (id) => {
+    try {
+      await deleteApplication(id);
+    } catch (err) {
+      alert(err.message || "Couldn't delete that application.");
+    }
   };
 
   return (

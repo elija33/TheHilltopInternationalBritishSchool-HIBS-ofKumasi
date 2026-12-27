@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   alumniProfiles,
   alumniSubmissions,
@@ -6,6 +6,7 @@ import {
   proposeEdit,
   proposeDelete,
   cancelSubmission,
+  subscribeToAlumniProfiles,
 } from "../AdminPortal/alumniDirectory";
 import AlumniForm from "../AdminPortal/AlumniForm";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -18,17 +19,19 @@ const AlumniSubAdmin = () => {
   const [, forceRender] = useState(0);
   const [editingId, setEditingId] = useState(null);
 
+  useEffect(() => subscribeToAlumniProfiles(() => forceRender((n) => n + 1)), []);
+
   const myPending = alumniSubmissions.filter(
     (s) => s.status === "PENDING" && s.requestedBy === requesterName,
   );
 
-  const cancel = (id) => {
-    cancelSubmission(id);
+  const cancel = async (id) => {
+    await cancelSubmission(id);
     forceRender((n) => n + 1);
   };
 
-  const deleteAlumni = (id) => {
-    proposeDelete(id, requesterName);
+  const deleteAlumni = async (id) => {
+    await proposeDelete(id, requesterName);
     forceRender((n) => n + 1);
   };
 
@@ -42,8 +45,8 @@ const AlumniSubAdmin = () => {
     <div>
       <AlumniForm
         submitLabel="Submit for approval"
-        onSubmit={(data) => {
-          proposeCreate(data, requesterName);
+        onSubmit={async (data) => {
+          await proposeCreate(data, requesterName);
           forceRender((n) => n + 1);
         }}
       />
@@ -94,8 +97,8 @@ const AlumniSubAdmin = () => {
                 initial={m}
                 submitLabel="Submit edit for approval"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  proposeEdit(m.id, data, requesterName);
+                onSubmit={async (data) => {
+                  await proposeEdit(m.id, data, requesterName);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

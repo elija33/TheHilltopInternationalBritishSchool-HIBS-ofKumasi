@@ -34,7 +34,7 @@ const PtaMemberForm = ({ initial, submitLabel, onSubmit, onCancel }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fields.name.trim()) {
       setError("Name is required.");
@@ -46,7 +46,7 @@ const PtaMemberForm = ({ initial, submitLabel, onSubmit, onCancel }) => {
     }
     setError("");
     try {
-      onSubmit({
+      await onSubmit({
         ...fields,
         role: fields.roleConfirmed ? fields.role.trim() : "",
         photoDataUrl: preview,

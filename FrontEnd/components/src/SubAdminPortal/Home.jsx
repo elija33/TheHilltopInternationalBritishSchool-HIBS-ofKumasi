@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { students } from "../AdminPortal/mockData";
+import { students, subscribeToStudents } from "../AdminPortal/mockData";
 import { CLASS_LIST } from "../AdminPortal/teacherData";
 
 const Home = () => {
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
+
   const activeStudents = students.filter((s) => s.status === "active");
   const pastStudents = students.filter((s) => s.status !== "active");
 

@@ -18,15 +18,6 @@ export const previousTerm = {
   endDate: "2026-06-05",
 };
 
-// A real deployment should default this school-wide setting to OFF ("must
-// come from a school setting rather than being fixed in the code"). It's
-// turned on here only so the demo has something to show: Kwame is flagged
-// with arrearsWithheld below, so his report card is withheld while Ama's
-// (not flagged) stays a normal download.
-export const arrearsPolicyEnabled = true;
-export const arrearsMessage =
-  "Your child's report card is on hold until the outstanding balance is settled. This does not affect their class placement or daily lessons. Please contact the school office to arrange payment or a payment plan.";
-
 export const children = [
   {
     id: "ama",

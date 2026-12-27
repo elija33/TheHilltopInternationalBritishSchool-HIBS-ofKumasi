@@ -1,7 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { fullName } from "../AdminPortal/teacherData";
-import { syllabusSubmissions, nextSyllabusSubmissionId } from "../AdminPortal/syllabusSubmissions";
+import {
+  syllabusSubmissions,
+  addSyllabusSubmission,
+  subscribeToSyllabusSubmissions,
+} from "../AdminPortal/syllabusSubmissions";
 import { prepareSyllabusPdf } from "./syllabusFile";
 
 const STATUS_LABEL = {
@@ -17,6 +21,8 @@ const SyllabusCard = ({ subject, className, teacher }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToSyllabusSubmissions(() => forceRender((n) => n + 1)), []);
 
   // Most recent submission for this exact subject+class — a rejected one
   // can always be superseded by submitting again, but one still awaiting a
@@ -43,7 +49,7 @@ const SyllabusCard = ({ subject, className, teacher }) => {
     }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
 
     if (mode === "text") {
@@ -57,23 +63,21 @@ const SyllabusCard = ({ subject, className, teacher }) => {
     }
 
     setError("");
-    syllabusSubmissions.push({
-      id: nextSyllabusSubmissionId(),
-      class: className,
-      subject,
-      teacherId: teacher.id,
-      teacherName: fullName(teacher),
-      contentType: mode,
-      content: mode === "text" ? content.trim() : null,
-      documentDataUrl: mode === "document" ? file.dataUrl : null,
-      documentName: mode === "document" ? file.fileName : null,
-      submittedAt: new Date().toISOString().split("T")[0],
-      status: "PENDING",
-      decidedBy: null,
-      decidedAt: null,
-      rejectionNote: null,
-    });
-    forceRender((n) => n + 1);
+    try {
+      await addSyllabusSubmission({
+        class: className,
+        subject,
+        teacherId: teacher.id,
+        teacherName: fullName(teacher),
+        contentType: mode,
+        content: mode === "text" ? content.trim() : null,
+        documentDataUrl: mode === "document" ? file.dataUrl : null,
+        documentName: mode === "document" ? file.fileName : null,
+      });
+      forceRender((n) => n + 1);
+    } catch {
+      setError("Couldn't save — try again.");
+    }
   };
 
   return (

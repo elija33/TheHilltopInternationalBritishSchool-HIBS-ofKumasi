@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import "../StudentPortal/StudentPortal.css";
 import "../AdminPortal/AdminPortal.css";
@@ -12,7 +12,10 @@ import {
   IconLogout,
 } from "../AdminPortal/icons";
 import { getCurrentHeadmaster } from "./useCurrentHeadmaster";
-import { pendingAccountRequests } from "../AdminPortal/approvals";
+import {
+  accountRequests,
+  subscribeToAccountRequests,
+} from "../AdminPortal/accountRequestsStore";
 import hibsLogo from "../../image/HIB_n.jpeg";
 import { useIdleSession } from "../sessionTimeout/useIdleSession";
 import IdleWarningModal from "../sessionTimeout/IdleWarningModal";
@@ -38,6 +41,9 @@ const HeadmasterPortalLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const headmaster = getCurrentHeadmaster();
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
   const currentTab = TABS.find((t) => location.pathname.endsWith(t.to));
 
   const { warning, secondsLeft, stayActive, logoutNow } = useIdleSession({
@@ -110,7 +116,7 @@ const HeadmasterPortalLayout = () => {
           <div className="admin-topbar-actions">
             <span className="admin-bell">
               <IconBell />
-              {pendingAccountRequests.length > 0 && <span className="admin-bell-dot" />}
+              {accountRequests.length > 0 && <span className="admin-bell-dot" />}
             </span>
             <div className="admin-user">
               <span className="admin-user-avatar">{initials(headmaster.name)}</span>

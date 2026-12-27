@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { announcements } from "./mockData";
+import { announcements, addAnnouncement, subscribeToAnnouncements } from "./announcementsStore";
 import { compressImageFile } from "./imageUpload";
 import { registerBeforeSessionEnd } from "../sessionTimeout/draftSave";
 
@@ -38,8 +38,12 @@ const Announcements = () => {
   const [imageError, setImageError] = useState("");
   const [imageBusy, setImageBusy] = useState(false);
   const [restoredNotice, setRestoredNotice] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState("");
 
   const isMainPage = audience === "main_page";
+
+  useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
 
   // Restore a draft saved by the idle-timeout logout flow, once on mount.
   useEffect(() => {
@@ -102,38 +106,43 @@ const Announcements = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !body) return;
     const finalImage = uploadedPreview || image.trim();
-    announcements.unshift({
-      id: `ann-${Date.now()}`,
-      audience,
-      class: audience === "class" ? className : undefined,
-      category: isMainPage ? category : undefined,
-      pinned: isMainPage ? pinned : undefined,
-      urgent: isMainPage ? urgent : undefined,
-      image: isMainPage && finalImage ? finalImage : null,
-      title,
-      body,
-      date: new Date().toISOString().split("T")[0],
-    });
-    setTitle("");
-    setBody("");
-    setClassName("");
-    setCategory(MAIN_PAGE_CATEGORIES[0]);
-    setPinned(false);
-    setUrgent(false);
-    setImage("");
-    setUploadedPreview(null);
-    setImageError("");
-    setRestoredNotice(false);
+    setPostError("");
+    setPosting(true);
     try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // ignore
+      await addAnnouncement({
+        audience,
+        class: audience === "class" ? className : undefined,
+        category: isMainPage ? category : undefined,
+        pinned: isMainPage ? pinned : undefined,
+        urgent: isMainPage ? urgent : undefined,
+        image: isMainPage && finalImage ? finalImage : null,
+        title,
+        body,
+      });
+      setTitle("");
+      setBody("");
+      setClassName("");
+      setCategory(MAIN_PAGE_CATEGORIES[0]);
+      setPinned(false);
+      setUrgent(false);
+      setImage("");
+      setUploadedPreview(null);
+      setImageError("");
+      setRestoredNotice(false);
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
+    } catch (err) {
+      setPostError(err.message || "Couldn't post that announcement. Please try again.");
+    } finally {
+      setPosting(false);
     }
-    forceRender((n) => n + 1);
   };
 
   return (
@@ -255,8 +264,9 @@ const Announcements = () => {
             }}
           />
         </div>
-        <button type="submit" className="portal-link-btn" disabled={imageBusy}>
-          Post announcement
+        {postError && <p className="portal-notice">{postError}</p>}
+        <button type="submit" className="portal-link-btn" disabled={imageBusy || posting}>
+          {posting ? "Posting…" : "Post announcement"}
         </button>
       </form>
 

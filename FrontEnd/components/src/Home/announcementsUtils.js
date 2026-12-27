@@ -1,4 +1,4 @@
-import { announcements } from "../AdminPortal/mockData";
+import { announcements } from "../AdminPortal/announcementsStore";
 
 // Pinned items float to the top, then newest first — used by both the
 // homepage preview and the full "/news" listing so their ordering matches.

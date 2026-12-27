@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { CLASS_ROSTERS } from "../AdminPortal/teacherData";
+import { rosterForClass, fullName } from "../AdminPortal/teacherData";
+import { addOrUpdateAttendanceRecord } from "./attendanceStore";
 
 const STATUS_OPTIONS = ["PRESENT", "ABSENT", "LATE", "EXCUSED", "HALF_DAY"];
 const STATUS_LABEL = {
@@ -22,7 +23,7 @@ const todayLabel = () =>
 const Attendance = () => {
   const { teacher } = useOutletContext();
   const className = teacher.classTeacherOf;
-  const roster = className ? CLASS_ROSTERS[className] || [] : [];
+  const roster = className ? rosterForClass(className) || [] : [];
 
   const [statuses, setStatuses] = useState(() =>
     Object.fromEntries(roster.map((name) => [name, "PRESENT"])),
@@ -46,9 +47,28 @@ const Attendance = () => {
     setSubmitted(false);
   };
 
-  const handleSubmit = (e) => {
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    const date = new Date().toISOString().split("T")[0];
+    try {
+      await Promise.all(
+        roster.map((name) =>
+          addOrUpdateAttendanceRecord({
+            studentName: name,
+            class: className,
+            date,
+            status: statuses[name] || "PRESENT",
+            recordedBy: fullName(teacher),
+          }),
+        ),
+      );
+      setSubmitted(true);
+      setError("");
+    } catch {
+      setError("Couldn't submit — try again.");
+    }
   };
 
   return (
@@ -92,6 +112,7 @@ const Attendance = () => {
         <button type="submit" className="portal-link-btn" style={{ marginTop: "1rem" }}>
           Submit attendance
         </button>
+        {error && <p className="portal-notice">{error}</p>}
         {submitted && <p className="portal-success">Attendance submitted for today.</p>}
       </form>
     </div>

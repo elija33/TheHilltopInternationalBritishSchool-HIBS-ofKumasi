@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { profile } from "./mockData";
+import { getCurrentStudent } from "./useCurrentStudent";
 
 const Profile = () => {
-  const [phone, setPhone] = useState(profile.phone);
-  const [emergencyName, setEmergencyName] = useState(profile.emergencyContactName);
-  const [emergencyPhone, setEmergencyPhone] = useState(profile.emergencyContactPhone);
+  const student = getCurrentStudent();
+  const [phone, setPhone] = useState("");
+  const [emergencyName, setEmergencyName] = useState(student.fatherName || student.motherName || "");
+  const [emergencyPhone, setEmergencyPhone] = useState("");
   const [saved, setSaved] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -42,19 +43,19 @@ const Profile = () => {
         </p>
         <div className="portal-field">
           <label>Full name</label>
-          <p className="readonly-value">{profile.fullName}</p>
+          <p className="readonly-value">{student.name}</p>
         </div>
         <div className="portal-field">
           <label>Student ID</label>
-          <p className="readonly-value">{profile.studentId}</p>
+          <p className="readonly-value">{student.id || "—"}</p>
         </div>
         <div className="portal-field">
           <label>Class</label>
-          <p className="readonly-value">{profile.currentClass}</p>
+          <p className="readonly-value">{student.class}</p>
         </div>
         <div className="portal-field">
           <label>Enrolled since</label>
-          <p className="readonly-value">{profile.enrollmentDate}</p>
+          <p className="readonly-value">{student.enrolledAt || "—"}</p>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ptaMembers,
   ptaSubmissions,
@@ -6,6 +6,7 @@ import {
   proposeEdit,
   proposeDelete,
   cancelSubmission,
+  subscribeToPtaMembers,
 } from "../AdminPortal/ptaMembers";
 import PtaMemberForm from "../AdminPortal/PtaMemberForm";
 import { getCurrentSubAdmin } from "./useCurrentSubAdmin";
@@ -18,17 +19,19 @@ const Pta = () => {
   const [, forceRender] = useState(0);
   const [editingId, setEditingId] = useState(null);
 
+  useEffect(() => subscribeToPtaMembers(() => forceRender((n) => n + 1)), []);
+
   const myPending = ptaSubmissions.filter(
     (s) => s.status === "PENDING" && s.requestedBy === requesterName,
   );
 
-  const cancel = (id) => {
-    cancelSubmission(id);
+  const cancel = async (id) => {
+    await cancelSubmission(id);
     forceRender((n) => n + 1);
   };
 
-  const deleteMember = (id) => {
-    proposeDelete(id, requesterName);
+  const deleteMember = async (id) => {
+    await proposeDelete(id, requesterName);
     forceRender((n) => n + 1);
   };
 
@@ -42,8 +45,8 @@ const Pta = () => {
     <div>
       <PtaMemberForm
         submitLabel="Submit for approval"
-        onSubmit={(data) => {
-          proposeCreate(data, requesterName);
+        onSubmit={async (data) => {
+          await proposeCreate(data, requesterName);
           forceRender((n) => n + 1);
         }}
       />
@@ -94,8 +97,8 @@ const Pta = () => {
                 initial={m}
                 submitLabel="Submit edit for approval"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  proposeEdit(m.id, data, requesterName);
+                onSubmit={async (data) => {
+                  await proposeEdit(m.id, data, requesterName);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

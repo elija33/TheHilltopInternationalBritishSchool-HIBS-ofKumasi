@@ -1,59 +1,35 @@
 // End-of-term grade submissions, filed by a subject teacher and sitting here
 // untouched until a Headmaster who oversees that class approves them — same
-// queue-until-approved shape as approvals.js and pendingCorrections. A mark
-// is not real, and is not shown to anyone, until someone with authority over
-// that class has signed off on it.
-import { subjects as studentSubjects, student as demoStudent } from "../StudentPortal/mockData";
+// queue-until-approved shape as the headmaster/account request stores and
+// gradeCorrectionsStore. A mark is not real, and is not shown to anyone,
+// until someone with authority over that class has signed off on it.
+//
+// Backend-backed (see /BackEnd's grade_submission table): approving now
+// merges the marks into the real student_record server-side
+// (BackEnd/src/studentRecordMerge.js), so StudentPortal/Grades.jsx reads
+// them immediately regardless of device/browser.
 import { children as parentChildren } from "../ParentPortal/mockData";
+import { createRemoteListStore } from "../remoteListStore.js";
+import { apiGet, apiPost, apiPatch } from "../apiClient.js";
 
-export const gradeSubmissions = [
-  {
-    id: "gsub-1",
-    class: "JHS 2B",
-    subject: "English Language",
-    term: "Term 1, 2026/2027",
-    teacherId: "t2",
-    teacherName: "Mrs. Adjoa Mensah",
-    submittedAt: "2026-10-02",
-    status: "PENDING",
-    decidedBy: null,
-    decidedAt: null,
-    rejectionNote: null,
-    entries: [
-      { studentName: "Ama Serwaa Owusu", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 41, status: "SCORED" }] },
-      { studentName: "Kwabena Asante", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 33, status: "SCORED" }] },
-      { studentName: "Efua Mensah", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 45, status: "SCORED" }] },
-      { studentName: "Yaw Darko", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: null, status: "ABSENT" }] },
-      { studentName: "Abena Boateng", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 38, status: "SCORED" }] },
-      { studentName: "Kojo Appiah", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 29, status: "SCORED" }] },
-    ],
-  },
-  {
-    id: "gsub-2",
-    class: "Primary 5",
-    subject: "Integrated Science",
-    term: "Term 1, 2026/2027",
-    teacherId: "t3",
-    teacherName: "Mr. Yaw Boateng",
-    submittedAt: "2026-10-03",
-    status: "PENDING",
-    decidedBy: null,
-    decidedAt: null,
-    rejectionNote: null,
-    entries: [
-      { studentName: "Kwame Mensah Owusu", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 31, status: "SCORED" }] },
-      { studentName: "Esi Owusu-Ansah", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 40, status: "SCORED" }] },
-      { studentName: "Kwadwo Mensah", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 22, status: "SCORED" }] },
-      { studentName: "Afia Boateng", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: 36, status: "SCORED" }] },
-      { studentName: "Yaw Sarfo", assessments: [{ name: "Class Test 1", weight: 20, max: 50, value: null, status: "NOT_ASSESSED" }] },
-    ],
-  },
-];
+const store = createRemoteListStore(() => apiGet("/api/grade-submissions"));
 
-export const nextSubmissionId = () => `gsub-${Date.now()}`;
+export const gradeSubmissions = store.items;
 
-const mergeAssessmentsIntoSubjectList = (subjectList, subjectName, teacherName, assessments) => {
-  const existing = subjectList.find((s) => s.name === subjectName);
+export const addGradeSubmission = async (submission) => {
+  const created = await apiPost("/api/grade-submissions", submission);
+  await store.hydrate();
+  return created;
+};
+
+// ParentPortal/mockData.js's `children` list is session-only and was never
+// backend-backed (confirmed — it's a plain hardcoded mock, not a
+// localStorage store), so reflecting an approval there stays this one
+// client-side-only step, run after the real backend approval succeeds.
+const publishEntryToParentPortal = (studentName, subjectName, teacherName, assessments) => {
+  const child = parentChildren.find((c) => c.name === studentName && c.status === "active");
+  if (!child) return;
+  const existing = child.subjects.find((s) => s.name === subjectName);
   if (existing) {
     existing.published = true;
     assessments.forEach((a) => {
@@ -62,7 +38,7 @@ const mergeAssessmentsIntoSubjectList = (subjectList, subjectName, teacherName, 
       else existing.assessments.push({ ...a });
     });
   } else {
-    subjectList.push({
+    child.subjects.push({
       id: subjectName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: subjectName,
       teacher: teacherName,
@@ -72,33 +48,22 @@ const mergeAssessmentsIntoSubjectList = (subjectList, subjectName, teacherName, 
   }
 };
 
-// Copies one student's newly-approved marks into their own Student/Parent
-// portal view only, matched by name (the only identifier the demo student
-// and the parent's children share) — a classmate whose name doesn't match
-// is never touched, and a child no longer enrolled (status !== "active")
-// never has marks added to a record that's already closed out.
-const publishEntryToPortals = (studentName, subjectName, teacherName, assessments) => {
-  if (studentName === demoStudent.name) {
-    mergeAssessmentsIntoSubjectList(studentSubjects, subjectName, teacherName, assessments);
+export const approveSubmission = async (id, approverName) => {
+  const submission = gradeSubmissions.find((s) => s.id === id);
+  const updated = await apiPatch(`/api/grade-submissions/${id}/approve`, { approverName });
+  await store.hydrate();
+  if (submission) {
+    submission.entries.forEach((entry) => {
+      publishEntryToParentPortal(entry.studentName, submission.subject, submission.teacherName, entry.assessments);
+    });
   }
-  const child = parentChildren.find((c) => c.name === studentName && c.status === "active");
-  if (child) {
-    mergeAssessmentsIntoSubjectList(child.subjects, subjectName, teacherName, assessments);
-  }
+  return updated;
 };
 
-export const approveSubmission = (submission, approverName) => {
-  submission.status = "APPROVED";
-  submission.decidedBy = approverName;
-  submission.decidedAt = new Date().toISOString().split("T")[0];
-  submission.entries.forEach((entry) => {
-    publishEntryToPortals(entry.studentName, submission.subject, submission.teacherName, entry.assessments);
-  });
+export const rejectSubmission = async (id, approverName, note) => {
+  const updated = await apiPatch(`/api/grade-submissions/${id}/reject`, { approverName, note });
+  await store.hydrate();
+  return updated;
 };
 
-export const rejectSubmission = (submission, approverName, note) => {
-  submission.status = "REJECTED";
-  submission.decidedBy = approverName;
-  submission.decidedAt = new Date().toISOString().split("T")[0];
-  submission.rejectionNote = note || null;
-};
+export const subscribeToGradeSubmissions = (callback) => store.subscribe(callback);

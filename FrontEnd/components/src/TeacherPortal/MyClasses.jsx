@@ -1,6 +1,6 @@
 import React from "react";
 import { useOutletContext } from "react-router-dom";
-import { CLASS_ROSTERS } from "../AdminPortal/teacherData";
+import { rosterForClass } from "../AdminPortal/teacherData";
 
 const RosterCard = ({ title, roster }) => (
   <div className="portal-card">
@@ -48,7 +48,7 @@ const MyClasses = () => {
       {teacher.classTeacherOf && (
         <RosterCard
           title={`Class teacher · ${teacher.classTeacherOf}`}
-          roster={CLASS_ROSTERS[teacher.classTeacherOf] || []}
+          roster={rosterForClass(teacher.classTeacherOf) || []}
         />
       )}
       {teacher.subjectAssignments.map((a) =>
@@ -56,7 +56,7 @@ const MyClasses = () => {
           <RosterCard
             key={`${a.subject}-${c}`}
             title={`${a.subject} · ${c}`}
-            roster={CLASS_ROSTERS[c] || []}
+            roster={rosterForClass(c) || []}
           />
         )),
       )}

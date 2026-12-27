@@ -1,43 +1,59 @@
-import React, { useState } from "react";
-import { headmasters, headmasterClassAvailability } from "./mockData";
-import { headmasterApprovalQueue } from "./approvals";
+import React, { useEffect, useState } from "react";
+import { headmasters, headmasterClassAvailability, createHeadmaster, updateHeadmaster, deleteHeadmaster, subscribeToHeadmasters } from "./headmastersStore";
+import { headmasterRequests, approveHeadmasterRequest, rejectHeadmasterRequest, subscribeToHeadmasterRequests } from "./headmasterRequestsStore";
 
 const ACTION_LABEL = { CREATE: "New headmaster", EDIT: "Edit headmaster", DELETE: "Delete headmaster" };
 
 const HeadmasterApprovals = () => {
   const [, forceRender] = useState(0);
   const [resolved, setResolved] = useState([]);
+  const [error, setError] = useState("");
 
-  const approve = (req) => {
-    if (req.action === "CREATE") {
-      headmasters.push({ id: `hm-${Date.now()}`, ...req.proposedData });
-    } else if (req.action === "EDIT") {
-      const hm = headmasters.find((h) => h.id === req.targetId);
-      if (hm) Object.assign(hm, req.proposedData);
-    } else if (req.action === "DELETE") {
-      const idx = headmasters.findIndex((h) => h.id === req.targetId);
-      if (idx !== -1) headmasters.splice(idx, 1);
+  useEffect(() => {
+    const unsubA = subscribeToHeadmasters(() => forceRender((n) => n + 1));
+    const unsubB = subscribeToHeadmasterRequests(() => forceRender((n) => n + 1));
+    return () => {
+      unsubA();
+      unsubB();
+    };
+  }, []);
+
+  const approve = async (req) => {
+    setError("");
+    try {
+      if (req.action === "CREATE") {
+        await createHeadmaster(req.proposedData);
+      } else if (req.action === "EDIT") {
+        await updateHeadmaster(req.targetId, req.proposedData);
+      } else if (req.action === "DELETE") {
+        await deleteHeadmaster(req.targetId);
+      }
+      await approveHeadmasterRequest(req.id);
+      setResolved((prev) => [{ ...req, decision: "APPROVED" }, ...prev]);
+    } catch (err) {
+      setError(err.message || "Couldn't apply that request.");
     }
-    finish(req, "APPROVED");
   };
 
-  const reject = (req) => finish(req, "REJECTED");
-
-  const finish = (req, decision) => {
-    const idx = headmasterApprovalQueue.findIndex((r) => r.id === req.id);
-    if (idx !== -1) headmasterApprovalQueue.splice(idx, 1);
-    setResolved((prev) => [{ ...req, decision }, ...prev]);
-    forceRender((n) => n + 1);
+  const reject = async (req) => {
+    setError("");
+    try {
+      await rejectHeadmasterRequest(req.id);
+      setResolved((prev) => [{ ...req, decision: "REJECTED" }, ...prev]);
+    } catch (err) {
+      setError(err.message || "Couldn't reject that request.");
+    }
   };
 
   return (
     <div>
       <div className="admin-section-card">
         <h2>Pending Headmaster Requests</h2>
-        {headmasterApprovalQueue.length === 0 ? (
+        {error && <p className="portal-notice">{error}</p>}
+        {headmasterRequests.length === 0 ? (
           <p className="portal-empty">No headmaster requests are waiting.</p>
         ) : (
-          headmasterApprovalQueue.map((req) => {
+          headmasterRequests.map((req) => {
             const target = req.targetId ? headmasters.find((h) => h.id === req.targetId) : null;
             const proposedClasses = req.proposedData ? req.proposedData.classes || [] : [];
             const availability = headmasterClassAvailability(req.targetId);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   administrativeStaff,
   administrativeStaffSubmissions,
@@ -7,6 +7,7 @@ import {
   deleteStaffDirectly,
   approveSubmission,
   rejectSubmission,
+  subscribeToAdministrativeStaff,
 } from "./administrativeStaffDirectory";
 import AdministrativeStaffForm from "./AdministrativeStaffForm";
 import { admin } from "./mockData";
@@ -20,37 +21,48 @@ const AdministrativeStaffAdmin = () => {
   const [rejectNote, setRejectNote] = useState("");
   const [rejectError, setRejectError] = useState("");
 
+  useEffect(() => subscribeToAdministrativeStaff(() => forceRender((n) => n + 1)), []);
+
   const pending = administrativeStaffSubmissions.filter((s) => s.status === "PENDING");
 
-  const approve = (s) => {
-    approveSubmission(s.id, admin.name);
-    forceRender((n) => n + 1);
+  const approve = async (s) => {
+    try {
+      await approveSubmission(s.id, admin.name);
+    } finally {
+      forceRender((n) => n + 1);
+    }
   };
 
-  const reject = (s) => {
+  const reject = async (s) => {
     const note = rejectNote.trim();
     if (!note) {
       setRejectError("Tell the sub admin why you're rejecting this before confirming.");
       return;
     }
-    rejectSubmission(s.id, admin.name, note);
-    setRejectingId(null);
-    setRejectNote("");
-    setRejectError("");
-    forceRender((n) => n + 1);
+    try {
+      await rejectSubmission(s.id, admin.name, note);
+    } finally {
+      setRejectingId(null);
+      setRejectNote("");
+      setRejectError("");
+      forceRender((n) => n + 1);
+    }
   };
 
-  const remove = (id) => {
-    deleteStaffDirectly(id);
-    forceRender((n) => n + 1);
+  const remove = async (id) => {
+    try {
+      await deleteStaffDirectly(id);
+    } finally {
+      forceRender((n) => n + 1);
+    }
   };
 
   return (
     <div>
       <AdministrativeStaffForm
         submitLabel="Add staff member"
-        onSubmit={(data) => {
-          createStaffDirectly(data);
+        onSubmit={async (data) => {
+          await createStaffDirectly(data);
           forceRender((n) => n + 1);
         }}
       />
@@ -167,8 +179,8 @@ const AdministrativeStaffAdmin = () => {
                 initial={m}
                 submitLabel="Save changes"
                 onCancel={() => setEditingId(null)}
-                onSubmit={(data) => {
-                  editStaffDirectly(m.id, data);
+                onSubmit={async (data) => {
+                  await editStaffDirectly(m.id, data);
                   setEditingId(null);
                   forceRender((n) => n + 1);
                 }}

@@ -43,6 +43,7 @@ import TeacherMyClasses from "./TeacherPortal/MyClasses";
 import TeacherAttendance from "./TeacherPortal/Attendance";
 import TeacherGrades from "./TeacherPortal/Grades";
 import TeacherSyllabus from "./TeacherPortal/Syllabus";
+import TeacherPayroll from "./TeacherPortal/Payroll";
 import TeacherSetPassword from "./TeacherPortal/SetPassword";
 import AdminLogin from "./Login/AdminLogin";
 import AdminPortalLayout from "./AdminPortal/AdminPortalLayout";
@@ -59,6 +60,7 @@ import AdminAnnouncements from "./AdminPortal/Announcements";
 import AdminCarousel from "./AdminPortal/Carousel";
 import AdminPhotos from "./AdminPortal/Photos";
 import AdminTeachingStaff from "./AdminPortal/TeachingStaffAdmin";
+import AdminBoardOfDirectors from "./AdminPortal/BoardOfDirectorsAdmin";
 import AdminAdministrativeStaff from "./AdminPortal/AdministrativeStaff";
 import AdminAlumni from "./AdminPortal/Alumni";
 import AdminBoardingChecklist from "./AdminPortal/BoardingChecklist";
@@ -70,6 +72,7 @@ import AdminSettings from "./AdminPortal/Settings";
 import AdminSubAdmins from "./AdminPortal/SubAdmins";
 import AdminAccountants from "./AdminPortal/Accountants";
 import AdminHeadmasterApprovals from "./AdminPortal/HeadmasterApprovals";
+import AdminEvents from "./AdminPortal/Events";
 import SubAdminLogin from "./Login/SubAdminLogin";
 import SubAdminPortalLayout from "./SubAdminPortal/SubAdminPortalLayout";
 import SubAdminHome from "./SubAdminPortal/Home";
@@ -78,7 +81,9 @@ import SubAdminStudents from "./SubAdminPortal/Students";
 import SubAdminParents from "./SubAdminPortal/Parents";
 import SubAdminClasses from "./SubAdminPortal/Classes";
 import SubAdminPhotos from "./SubAdminPortal/Photos";
+import SubAdminEvents from "./SubAdminPortal/Events";
 import SubAdminTeachingStaff from "./SubAdminPortal/TeachingStaff";
+import SubAdminBoardOfDirectors from "./SubAdminPortal/BoardOfDirectors";
 import SubAdminAdministrativeStaff from "./SubAdminPortal/AdministrativeStaff";
 import SubAdminAlumni from "./SubAdminPortal/Alumni";
 import SubAdminPta from "./SubAdminPortal/Pta";
@@ -94,8 +99,13 @@ import AccountantLogin from "./Login/AccountantLogin";
 import AccountantPortalLayout from "./AccountantPortal/AccountantPortalLayout";
 import AccountantHome from "./AccountantPortal/Home";
 import AccountantStudents from "./AccountantPortal/Students";
+import AccountantTeachers from "./AccountantPortal/Teachers";
+import AccountantTeacherPayroll from "./AccountantPortal/TeacherPayroll";
+import AccountantStaff from "./AccountantPortal/Staff";
+import AccountantStaffPayroll from "./AccountantPortal/StaffPayroll";
 import AccountantTuition from "./AccountantPortal/Tuition";
 import AccountantAnnouncements from "./AccountantPortal/Announcements";
+import FullCalendar from "./Home/FullCalendar";
 
 // All route definitions for the app, split out of App.jsx (which keeps the
 // site header, footer and application-modal chrome shared across every
@@ -107,6 +117,7 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/" element={<Body />} />
       <Route path="/news" element={<AllAnnouncements />} />
+      <Route path="/calendar" element={<FullCalendar />} />
 
       <Route path="/apply" element={<ApplyPage onClose={() => navigate("/")} />} />
       <Route path="/apply/account/:type" element={<ApplyAccount />} />
@@ -161,6 +172,7 @@ const AppRoutes = () => {
         <Route path="attendance" element={<TeacherAttendance />} />
         <Route path="grades" element={<TeacherGrades />} />
         <Route path="syllabus" element={<TeacherSyllabus />} />
+        <Route path="payroll" element={<TeacherPayroll />} />
       </Route>
 
       <Route path="/portal/teacher/set-password" element={<TeacherSetPassword />} />
@@ -181,6 +193,7 @@ const AppRoutes = () => {
         <Route path="carousel" element={<AdminCarousel />} />
         <Route path="photos" element={<AdminPhotos />} />
         <Route path="teaching-staff" element={<AdminTeachingStaff />} />
+        <Route path="board-of-directors" element={<AdminBoardOfDirectors />} />
         <Route path="admin-staff" element={<AdminAdministrativeStaff />} />
         <Route path="alumni" element={<AdminAlumni />} />
         <Route path="boarding-checklist" element={<AdminBoardingChecklist />} />
@@ -191,6 +204,7 @@ const AppRoutes = () => {
         <Route path="sub-admins" element={<AdminSubAdmins />} />
         <Route path="accountants" element={<AdminAccountants />} />
         <Route path="headmaster-approvals" element={<AdminHeadmasterApprovals />} />
+        <Route path="events" element={<AdminEvents />} />
       </Route>
 
       <Route path="/portal/subadmin" element={<SubAdminPortalLayout />}>
@@ -220,7 +234,9 @@ const AppRoutes = () => {
         />
         <Route path="announcements" element={<AdminAnnouncements />} />
         <Route path="photos" element={<SubAdminPhotos />} />
+        <Route path="events" element={<SubAdminEvents />} />
         <Route path="teaching-staff" element={<SubAdminTeachingStaff />} />
+        <Route path="board-of-directors" element={<SubAdminBoardOfDirectors />} />
         <Route path="admin-staff" element={<SubAdminAdministrativeStaff />} />
         <Route path="alumni" element={<SubAdminAlumni />} />
         <Route path="pta" element={<SubAdminPta />} />
@@ -240,6 +256,10 @@ const AppRoutes = () => {
         <Route index element={<AccountantHome />} />
         <Route path="home" element={<AccountantHome />} />
         <Route path="students" element={<AccountantStudents />} />
+        <Route path="teachers" element={<AccountantTeachers />} />
+        <Route path="teachers/:id" element={<AccountantTeacherPayroll />} />
+        <Route path="staff" element={<AccountantStaff />} />
+        <Route path="staff/:id" element={<AccountantStaffPayroll />} />
         <Route path="tuition" element={<AccountantTuition />} />
         <Route path="announcements" element={<AccountantAnnouncements />} />
       </Route>

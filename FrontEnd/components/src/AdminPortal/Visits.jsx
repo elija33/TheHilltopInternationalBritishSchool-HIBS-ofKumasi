@@ -20,14 +20,20 @@ const Visits = () => {
   // from the other dashboard) show up here live.
   useEffect(() => subscribeToTourVisits(() => forceRender((n) => n + 1)), []);
 
-  const setStatus = (visit, status) => {
-    updateTourVisit(visit.id, { status });
-    forceRender((n) => n + 1);
+  const setStatus = async (visit, status) => {
+    try {
+      await updateTourVisit(visit.id, { status });
+    } catch (err) {
+      alert(err.message || "Couldn't update that visit request.");
+    }
   };
 
-  const remove = (id) => {
-    deleteTourVisit(id);
-    forceRender((n) => n + 1);
+  const remove = async (id) => {
+    try {
+      await deleteTourVisit(id);
+    } catch (err) {
+      alert(err.message || "Couldn't delete that visit request.");
+    }
   };
 
   return (

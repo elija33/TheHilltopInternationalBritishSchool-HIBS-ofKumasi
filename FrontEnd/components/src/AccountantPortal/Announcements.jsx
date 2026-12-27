@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { getCurrentAccountant } from "./useCurrentAccountant";
 import {
   parentAnnouncements,
-  nextParentAnnouncementId,
   addParentAnnouncement,
   updateParentAnnouncement,
   deleteParentAnnouncement,
@@ -25,16 +24,15 @@ const Announcements = () => {
     setPosted(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title || !form.body) return;
 
     if (editingId) {
-      updateParentAnnouncement(editingId, { title: form.title, body: form.body });
+      await updateParentAnnouncement(editingId, { title: form.title, body: form.body });
       setEditingId(null);
     } else {
-      addParentAnnouncement({
-        id: nextParentAnnouncementId(),
+      await addParentAnnouncement({
         title: form.title,
         body: form.body,
         postedAt: new Date().toISOString().split("T")[0],
@@ -58,8 +56,8 @@ const Announcements = () => {
     setForm(emptyForm);
   };
 
-  const remove = (id) => {
-    deleteParentAnnouncement(id);
+  const remove = async (id) => {
+    await deleteParentAnnouncement(id);
     if (editingId === id) cancelEdit();
     forceRender((n) => n + 1);
   };

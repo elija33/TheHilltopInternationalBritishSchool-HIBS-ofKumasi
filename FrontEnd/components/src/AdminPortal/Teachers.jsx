@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   teacherRecords,
@@ -7,8 +7,13 @@ import {
   fullName,
   roleBadges,
   roleKind,
+  subscribeToTeachers,
 } from "./teacherData";
-import { pendingAccountRequests } from "./approvals";
+import {
+  accountRequests,
+  cancelAccountRequest,
+  subscribeToAccountRequests,
+} from "./accountRequestsStore";
 
 const STATUS_LABEL = {
   ACTIVE: "Active",
@@ -26,12 +31,15 @@ const initials = (t) => `${t.firstName[0]}${t.lastName[0]}`.toUpperCase();
 
 const Teachers = ({ basePath = "/portal/admin", showPendingRequests = false }) => {
   const navigate = useNavigate();
-  const [, forceRender] = useState(0);
+  const [renderTick, forceRender] = useState(0);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("VISIBLE");
   const [roleFilter, setRoleFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [classFilter, setClassFilter] = useState("all");
+
+  useEffect(() => subscribeToTeachers(() => forceRender((n) => n + 1)), []);
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
 
   const filtered = useMemo(() => {
     return teacherRecords.filter((t) => {
@@ -60,14 +68,16 @@ const Teachers = ({ basePath = "/portal/admin", showPendingRequests = false }) =
 
       return true;
     });
-  }, [query, statusFilter, roleFilter, subjectFilter, classFilter]);
+  }, [query, statusFilter, roleFilter, subjectFilter, classFilter, renderTick]);
 
-  const myPendingTeachers = pendingAccountRequests.filter((r) => r.type === "TEACHER");
+  const myPendingTeachers = accountRequests.filter((r) => r.type === "TEACHER");
 
-  const cancelRequest = (id) => {
-    const idx = pendingAccountRequests.findIndex((r) => r.id === id);
-    if (idx !== -1) pendingAccountRequests.splice(idx, 1);
-    forceRender((n) => n + 1);
+  const cancelRequest = async (id) => {
+    try {
+      await cancelAccountRequest(id);
+    } catch {
+      forceRender((n) => n + 1);
+    }
   };
 
   return (

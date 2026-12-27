@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { students } from "./mockData";
+import { students, subscribeToStudents } from "./mockData";
 import { CLASS_LIST } from "./teacherData";
 
 const Students = ({ basePath = "/portal/admin" }) => {
   const navigate = useNavigate();
+  const [, forceRender] = useState(0);
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("ALL");
+
+  useEffect(() => subscribeToStudents(() => forceRender((n) => n + 1)), []);
 
   const filtered = students.filter(
     (s) =>

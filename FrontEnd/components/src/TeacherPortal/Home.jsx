@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { CLASS_ROSTERS } from "../AdminPortal/teacherData";
-import { announcements } from "../AdminPortal/mockData";
+import { rosterForClass } from "../AdminPortal/teacherData";
+import { announcements, subscribeToAnnouncements } from "../AdminPortal/announcementsStore";
 
 const Home = () => {
   const { teacher } = useOutletContext();
+  const [, forceRender] = useState(0);
+  useEffect(() => subscribeToAnnouncements(() => forceRender((n) => n + 1)), []);
   // Teachers see whole-school notices plus anything posted just for staff —
   // never the class-scoped or parents-fees ones meant for other audiences.
   const visibleAnnouncements = announcements.filter(
@@ -16,9 +18,9 @@ const Home = () => {
     0,
   );
   const totalStudents = new Set([
-    ...(isClassTeacher ? CLASS_ROSTERS[teacher.classTeacherOf] || [] : []),
+    ...(isClassTeacher ? rosterForClass(teacher.classTeacherOf) || [] : []),
     ...teacher.subjectAssignments.flatMap((a) =>
-      a.classes.flatMap((c) => CLASS_ROSTERS[c] || []),
+      a.classes.flatMap((c) => rosterForClass(c) || []),
     ),
   ]).size;
 

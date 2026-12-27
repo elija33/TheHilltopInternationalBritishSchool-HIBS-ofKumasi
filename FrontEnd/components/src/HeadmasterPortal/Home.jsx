@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { pendingAccountRequests } from "../AdminPortal/approvals";
+import { accountRequests, subscribeToAccountRequests } from "../AdminPortal/accountRequestsStore";
 
 const Home = () => {
   const { headmaster } = useOutletContext();
-  const byType = (type) => pendingAccountRequests.filter((r) => r.type === type).length;
+  const [, forceRender] = useState(0);
+
+  useEffect(() => subscribeToAccountRequests(() => forceRender((n) => n + 1)), []);
+
+  const byType = (type) => accountRequests.filter((r) => r.type === type).length;
 
   return (
     <div>
@@ -62,10 +66,10 @@ const Home = () => {
       <div className="admin-section-card">
         <h2>Welcome, {headmaster.name}</h2>
         <p>
-          {pendingAccountRequests.length > 0 ? (
+          {accountRequests.length > 0 ? (
             <>
-              {pendingAccountRequests.length} account request
-              {pendingAccountRequests.length > 1 ? "s are" : " is"} waiting for your review.{" "}
+              {accountRequests.length} account request
+              {accountRequests.length > 1 ? "s are" : " is"} waiting for your review.{" "}
               <Link to="/portal/headmaster/approvals">Review now &rarr;</Link>
             </>
           ) : (

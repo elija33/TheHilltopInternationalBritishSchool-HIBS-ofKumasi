@@ -1,32 +1,42 @@
-import React, { useState } from "react";
-import { subAdmins } from "./mockData";
+import React, { useEffect, useState } from "react";
+import { subAdminAccounts } from "./staffAccountsStore";
+
+const subAdmins = subAdminAccounts.all;
 
 const SubAdmins = () => {
   const [, forceRender] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [added, setAdded] = useState(false);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => subAdminAccounts.subscribeAll(() => forceRender((n) => n + 1)), []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email) return;
-    subAdmins.push({
-      id: `sa-${Date.now()}`,
-      name,
-      email,
-      status: "ACTIVE",
-      createdAt: new Date().toISOString().split("T")[0],
-    });
-    setName("");
-    setEmail("");
-    setAdded(true);
-    forceRender((n) => n + 1);
+    setError("");
+    try {
+      await subAdminAccounts.create({ name, email });
+      setName("");
+      setEmail("");
+      setAdded(true);
+    } catch (err) {
+      setError(err.message || "Couldn't create that sub admin. Please try again.");
+    }
   };
 
-  const toggleStatus = (id) => {
-    const sa = subAdmins.find((s) => s.id === id);
-    sa.status = sa.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-    forceRender((n) => n + 1);
+  const toggleStatus = async (sa) => {
+    setError("");
+    setBusyId(sa.id);
+    try {
+      await subAdminAccounts.toggleStatus(sa.id, sa.status === "ACTIVE" ? "INACTIVE" : "ACTIVE");
+    } catch (err) {
+      setError(err.message || "Couldn't update that account.");
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -62,6 +72,7 @@ const SubAdmins = () => {
             placeholder="name@hibs.edu.gh"
           />
         </div>
+        {error && <p className="portal-notice">{error}</p>}
         <button type="submit" className="portal-link-btn">
           Create sub admin
         </button>
@@ -105,7 +116,8 @@ const SubAdmins = () => {
                         style={{
                           background: sa.status === "ACTIVE" ? "#9a1c1c" : "#179636",
                         }}
-                        onClick={() => toggleStatus(sa.id)}
+                        disabled={busyId === sa.id}
+                        onClick={() => toggleStatus(sa)}
                       >
                         {sa.status === "ACTIVE" ? "Revoke access" : "Grant access"}
                       </button>

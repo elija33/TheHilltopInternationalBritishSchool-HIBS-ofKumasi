@@ -14,14 +14,20 @@ const Messages = () => {
   // show up here live instead of only after a manual refresh.
   useEffect(() => subscribeToContactMessages(() => forceRender((n) => n + 1)), []);
 
-  const toggleRead = (msg) => {
-    updateContactMessage(msg.id, { read: !msg.read });
-    forceRender((n) => n + 1);
+  const toggleRead = async (msg) => {
+    try {
+      await updateContactMessage(msg.id, { read: !msg.read });
+    } catch (err) {
+      alert(err.message || "Couldn't update that message.");
+    }
   };
 
-  const remove = (id) => {
-    deleteContactMessage(id);
-    forceRender((n) => n + 1);
+  const remove = async (id) => {
+    try {
+      await deleteContactMessage(id);
+    } catch (err) {
+      alert(err.message || "Couldn't delete that message.");
+    }
   };
 
   return (
