@@ -35,6 +35,13 @@ const Footer = () => {
         </div>
 
         <div className="footer-column">
+          <h3>Legal</h3>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+          <Link to="/cookie-policy">Cookie Policy</Link>
+        </div>
+
+        <div className="footer-column">
           <h3>Find Us</h3>
           <p>1 Cecilia Agyei-Amoako Road, Kumasi, Ghana</p>
           <p>

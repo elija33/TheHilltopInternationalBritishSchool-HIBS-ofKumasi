@@ -4,6 +4,8 @@ import { requireAdminKey } from "../auth/middleware.js";
 import { notifyOffice } from "../email/notifyOffice.js";
 import { saveDataUrl } from "../uploads/index.js";
 import { asyncHandler } from "../asyncHandler.js";
+import { publicSubmissionLimiter } from "../rateLimiters.js";
+import { isValidEmail, jsonWithinLength } from "../validation.js";
 
 const dateOnly = (d) => new Date(d).toISOString().split("T")[0];
 
@@ -39,10 +41,16 @@ applicationsRouter.get("/", requireAdminKey, asyncHandler(async (req, res) => {
 }));
 
 // Public — anyone can submit an application.
-applicationsRouter.post("/", asyncHandler(async (req, res) => {
+applicationsRouter.post("/", publicSubmissionLimiter, asyncHandler(async (req, res) => {
   const { type, student, guardian, documents = {} } = req.body;
   if (!type || !student || !guardian) {
     return res.status(400).json({ error: "type, student and guardian are required." });
+  }
+  if (guardian.email && !isValidEmail(guardian.email)) {
+    return res.status(400).json({ error: "guardian.email must be a valid email address." });
+  }
+  if (!jsonWithinLength(student, 20000) || !jsonWithinLength(guardian, 20000)) {
+    return res.status(400).json({ error: "student/guardian data is too large." });
   }
 
   const { rows } = await pool.query(

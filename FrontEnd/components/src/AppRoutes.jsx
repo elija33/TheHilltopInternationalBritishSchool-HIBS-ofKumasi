@@ -18,6 +18,9 @@ import ALevel from "./ALevel/ALevel";
 import ContactUs from "./ContactUs/ContactUs";
 import AllAnnouncements from "./News/AllAnnouncements";
 import FAQs from "./FAQs/FAQs";
+import PrivacyPolicy from "./Legal/PrivacyPolicy";
+import TermsAndConditions from "./Legal/TermsAndConditions";
+import CookiePolicy from "./Legal/CookiePolicy";
 import HousingAndDining from "./CampusLife/HousingAndDining";
 import TechnologyOnCampus from "./CampusLife/TechnologyOnCampus";
 import Sports from "./CampusLife/Sports";
@@ -135,6 +138,9 @@ const AppRoutes = () => {
       <Route path="/a-level" element={<ALevel />} />
       <Route path="/contact-us" element={<ContactUs />} />
       <Route path="/faqs" element={<FAQs />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+      <Route path="/cookie-policy" element={<CookiePolicy />} />
       <Route path="/housing-and-dining" element={<HousingAndDining />} />
       <Route path="/technology-on-campus" element={<TechnologyOnCampus />} />
       <Route path="/sports" element={<Sports />} />

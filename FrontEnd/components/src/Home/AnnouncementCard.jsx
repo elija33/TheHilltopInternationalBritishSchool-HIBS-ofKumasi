@@ -3,7 +3,7 @@ import React from "react";
 const AnnouncementCard = ({ announcement }) => (
   <div className="hp-news-card">
     {announcement.image ? (
-      <img className="hp-news-card-image" src={announcement.image} alt="" />
+      <img className="hp-news-card-image" src={announcement.image} alt={announcement.title} />
     ) : (
       <div className="hp-news-card-placeholder">Optional image from admin</div>
     )}

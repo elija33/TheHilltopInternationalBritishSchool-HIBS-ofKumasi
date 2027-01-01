@@ -3,6 +3,8 @@ import { pool } from "../db.js";
 import { requireAdminKey } from "../auth/middleware.js";
 import { notifyOffice } from "../email/notifyOffice.js";
 import { asyncHandler } from "../asyncHandler.js";
+import { publicSubmissionLimiter } from "../rateLimiters.js";
+import { isValidEmail, isWithinLength } from "../validation.js";
 
 const dateOnly = (d) => new Date(d).toISOString().split("T")[0];
 
@@ -32,10 +34,23 @@ contactMessagesRouter.get(
 // Public — anyone can send a contact message.
 contactMessagesRouter.post(
   "/",
+  publicSubmissionLimiter,
   asyncHandler(async (req, res) => {
     const { fullName, email, phone, childName, classApplyingFor, message } = req.body;
     if (!fullName || !email || !message) {
       return res.status(400).json({ error: "fullName, email and message are required." });
+    }
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: "email must be a valid email address." });
+    }
+    if (
+      !isWithinLength(fullName, 200) ||
+      !isWithinLength(phone, 50) ||
+      !isWithinLength(childName, 200) ||
+      !isWithinLength(classApplyingFor, 100) ||
+      !isWithinLength(message, 2000)
+    ) {
+      return res.status(400).json({ error: "One or more fields are too long." });
     }
 
     const { rows } = await pool.query(

@@ -97,3 +97,24 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+@media (max-width: 720px) {
+  .app-modal {
+    padding: 20px 16px;
+  }
+  .app-modal-title {
+    font-size: 26px;
+  }
+  .app-option {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 20px;
+  }
+
+  .apply-panel {
+    padding: 28px 18px;
+  }
+  .apply-title {
+    font-size: 30px;
+  }
+}

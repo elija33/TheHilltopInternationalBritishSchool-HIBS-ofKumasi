@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import "./ApplyAccount.css";
 import hibsLogo from "../image/hibs_logo.jpg";
 import { setLoggedInApplicant } from "./applicantSession";
-import { createAccount, findAccountByEmail } from "./applicantAccounts";
+import { createAccount, findAccountByEmail, verifyPassword } from "./applicantAccounts";
 
 const RELATIONSHIPS = ["Mother", "Father", "Guardian"];
 
@@ -53,7 +53,7 @@ const ApplyAccount = () => {
 
   const update = (key, value) => setFields((f) => ({ ...f, [key]: value }));
 
-  const submitCreate = (e) => {
+  const submitCreate = async (e) => {
     e.preventDefault();
     if (
       !fields.firstName.trim() ||
@@ -86,7 +86,7 @@ const ApplyAccount = () => {
       email: fields.email,
       password: fields.password,
     };
-    createAccount(account);
+    await createAccount(account);
     setCreatedModal({ firstName: fields.firstName, lastName: fields.lastName, email: fields.email });
   };
 
@@ -99,14 +99,14 @@ const ApplyAccount = () => {
     setView("login");
   };
 
-  const submitLogin = (e) => {
+  const submitLogin = async (e) => {
     e.preventDefault();
     if (!loginEmail.trim() || !loginPassword) {
       setError("Enter your email and password.");
       return;
     }
     const account = findAccountByEmail(loginEmail);
-    if (!account || account.password !== loginPassword) {
+    if (!account || !(await verifyPassword(account, loginPassword))) {
       setError("Incorrect email or password.");
       return;
     }
@@ -263,9 +263,9 @@ const ApplyAccount = () => {
                 onChange={(e) => update("agree", e.target.checked)}
               />
               <span>
-                I agree to the <a href="#terms">Terms</a> and{" "}
-                <a href="#privacy">Privacy Policy</a>, and to HIBS contacting me about
-                admissions.
+                I agree to the <Link to="/terms-and-conditions">Terms</Link> and{" "}
+                <Link to="/privacy-policy">Privacy Policy</Link>, and to HIBS contacting me
+                about admissions.
               </span>
             </label>
 

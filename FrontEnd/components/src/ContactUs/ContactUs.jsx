@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "./ContactUs.css";
 import { addContactMessage } from "../AdminPortal/contactMessages";
 
@@ -135,6 +136,11 @@ const ContactUs = () => {
               {message.length}/{MESSAGE_LIMIT}
             </span>
           </div>
+
+          <p className="contact-optional" style={{ margin: "0 0 0.75rem" }}>
+            By submitting, you agree to our{" "}
+            <Link to="/privacy-policy">Privacy Policy</Link>.
+          </p>
 
           <button type="submit" className="contact-submit" disabled={sending}>
             {sending ? "Sending…" : "Send message"}
